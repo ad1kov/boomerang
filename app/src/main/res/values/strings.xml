@@ -25,6 +25,9 @@
     <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>
     <string name="today">Today</string>
+    <string name="countdown_min">in %d min</string>
+    <string name="countdown_h">in %d h</string>
+    <string name="countdown_h_min">in %1$d h %2$d min</string>
 
     <string name="banner_notifications">Notifications are off, so thoughts can\'t come back.</string>
     <string name="banner_notifications_button">Turn on notifications</string>

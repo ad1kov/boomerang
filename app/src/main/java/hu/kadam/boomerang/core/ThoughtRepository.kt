@@ -31,7 +31,9 @@ class ThoughtRepository(
         if (text.isEmpty()) return@withLock
         val now = System.currentTimeMillis()
         val delay = minutes?.let { it * 60_000L } ?: settings.returnDelayMillis
-        dao.insert(Thought(text = text, createdAt = now, nextFireAt = now + delay))
+        dao.insert(
+            Thought(text = text, createdAt = now, nextFireAt = now + delay, timeCodeMinutes = minutes),
+        )
         scheduleNext()
     }
 

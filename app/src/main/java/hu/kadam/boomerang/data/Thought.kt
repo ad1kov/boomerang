@@ -9,6 +9,7 @@ import androidx.room.PrimaryKey
  * @property nextFireAt When the notification should (or last did) appear, in epoch milliseconds.
  *   In the future: the thought is on its way back. In the past: its notification should currently
  *   be showing. `null` once the thought is done.
+ * @property timeCodeMinutes The time code it was captured with (e.g. 60 for "+60"), if any.
  */
 @Entity(tableName = "thoughts")
 data class Thought(
@@ -18,4 +19,5 @@ data class Thought(
     val done: Boolean = false,
     val doneAt: Long? = null,
     val nextFireAt: Long? = null,
+    val timeCodeMinutes: Int? = null,
 )

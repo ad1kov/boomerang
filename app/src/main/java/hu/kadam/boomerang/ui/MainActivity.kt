@@ -50,6 +50,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -72,6 +73,7 @@ import hu.kadam.boomerang.core.Settings
 import hu.kadam.boomerang.R
 import hu.kadam.boomerang.app
 import hu.kadam.boomerang.data.Thought
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -114,6 +116,15 @@ private fun ListScreen() {
     var delayMinutes by remember { mutableIntStateOf(context.app.settings.returnDelayMinutes) }
     var pickDelay by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Thought?>(null) }
+
+    // Ticks every 15 s so the "in 12 min" countdowns stay current.
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(15_000)
+            now = System.currentTimeMillis()
+        }
+    }
 
     // Re-check permissions on every return (e.g. coming back from Settings).
     LifecycleResumeEffect(Unit) {
@@ -207,6 +218,7 @@ private fun ListScreen() {
                 items(open, key = { it.id }) { thought ->
                     ThoughtRow(
                         thought,
+                        now = now,
                         onToggle = { scope.launch { repo.markDone(thought.id) } },
                         onEdit = { editing = thought },
                     )
@@ -221,6 +233,7 @@ private fun ListScreen() {
                 items(done, key = { it.id }) { thought ->
                     ThoughtRow(
                         thought,
+                        now = now,
                         onToggle = { scope.launch { repo.reopen(thought.id) } },
                         onEdit = { editing = thought },
                     )
@@ -358,7 +371,7 @@ private fun EditDialog(initial: String, onSave: (String) -> Unit, onDismiss: () 
  * editor ([onEdit]).
  */
 @Composable
-private fun ThoughtRow(thought: Thought, onToggle: () -> Unit, onEdit: () -> Unit) {
+private fun ThoughtRow(thought: Thought, now: Long, onToggle: () -> Unit, onEdit: () -> Unit) {
     val isDone = thought.done
     Card(
         colors = CardDefaults.cardColors(
@@ -383,7 +396,7 @@ private fun ThoughtRow(thought: Thought, onToggle: () -> Unit, onEdit: () -> Uni
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = formatTime(LocalContext.current, thought.createdAt),
+                    text = metaLine(LocalContext.current, thought, now),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -405,6 +418,34 @@ private fun Banner(text: String, button: String, onClick: () -> Unit) {
     }
 }
 
+
+/**
+ * The small line under a thought: capture time, its time code (if any) and, for open thoughts on
+ * their way back, how long until they return. E.g. "Today 18:20 · +60 · in 42 min".
+ */
+private fun metaLine(context: Context, thought: Thought, now: Long): String {
+    val parts = mutableListOf(formatTime(context, thought.createdAt))
+    thought.timeCodeMinutes?.let { parts += formatTimeCode(it) }
+    val next = thought.nextFireAt
+    if (!thought.done && next != null && next > now) parts += formatCountdown(context, next - now)
+    return parts.joinToString(" · ")
+}
+
+/** 60 → "+60", 120 → "+2h" (whole hours shown the way they are usually typed). */
+private fun formatTimeCode(minutes: Int): String =
+    if (minutes >= 60 && minutes % 60 == 0) "+${minutes / 60}h" else "+$minutes"
+
+/** Rounded up to the next minute, so it never says "in 0 min". */
+private fun formatCountdown(context: Context, millis: Long): String {
+    val minutes = ((millis + 59_999) / 60_000).toInt()
+    val h = minutes / 60
+    val m = minutes % 60
+    return when {
+        h == 0 -> context.getString(R.string.countdown_min, m)
+        m == 0 -> context.getString(R.string.countdown_h, h)
+        else -> context.getString(R.string.countdown_h_min, h, m)
+    }
+}
 
 /** "Today 14:05", "Dec 9, 18:30", or for an earlier year "Dec 9, 2025, 18:30". */
 private fun formatTime(context: Context, millis: Long): String {

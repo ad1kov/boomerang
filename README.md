@@ -158,6 +158,8 @@ Menu names vary a little between OxygenOS versions. If you can't find them, sear
 - **Time code:** end a thought with `+60` (minutes) or `+2h` (hours), e.g. `pokemon cards +60`. That
   thought comes back after that time instead of the default; the code is removed from the text. After
   a swipe-away the normal delay applies again.
+- **Under each thought:** its capture time, its time code if it had one, and for open thoughts how
+  long until it comes back, e.g. `Today 18:20 · +60 · in 42 min`.
 - **Toggle:** tap a thought in the list to check it off; tap a checked-off one to reopen it (it comes
   back after the return delay).
 - **Edit:** long-press a thought to change its text. A visible notification updates silently.
