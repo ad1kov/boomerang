@@ -3,7 +3,7 @@
     <!-- Base theme. The actual look comes from Compose (Material 3); this only sets the window
          background so there is no white flash on launch. -->
     <style name="Theme.Boomerang" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/boomerang_bg</item>
+        <item name="android:windowBackground">@color/window_background</item>
     </style>
 
     <!-- The capture window is fully transparent: Compose draws the scrim and the input box. -->

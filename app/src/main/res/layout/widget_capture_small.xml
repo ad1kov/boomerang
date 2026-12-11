@@ -12,6 +12,5 @@
         android:layout_height="28dp"
         android:layout_gravity="center"
         android:importantForAccessibility="no"
-        android:src="@drawable/ic_tile"
-        android:tint="@color/boomerang_orange" />
+        android:src="@drawable/ic_tile" />
 </FrameLayout>

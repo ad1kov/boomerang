@@ -67,7 +67,6 @@ class Notifier(private val context: Context) {
         }
         val notification = builder
             .setSmallIcon(R.drawable.ic_tile)
-            .setColor(ContextCompat.getColor(context, R.color.boomerang_orange))
             .setWhen(thought.createdAt)
             .setShowWhen(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -107,7 +106,6 @@ class Notifier(private val context: Context) {
         if (!canPost()) return
         val summary = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_tile)
-            .setColor(ContextCompat.getColor(context, R.color.boomerang_orange))
             .setContentTitle(context.resources.getQuantityString(R.plurals.summary_text, visible.size, visible.size))
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setGroup(GROUP_KEY)

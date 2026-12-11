@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="boomerang_bg">#FF120B2E</color>
-    <color name="boomerang_orange">#FFFF8A4C</color>
+    <!-- Window background before Compose draws (matches the monochrome theme). -->
+    <color name="window_background">#FFFFFFFF</color>
 </resources>
