@@ -17,11 +17,14 @@ import hu.kadam.boomerang.data.Thought
 import hu.kadam.boomerang.receiver.ThoughtReceiver
 import hu.kadam.boomerang.ui.MainActivity
 
-/** Az értesítések megjelenítése, csoportosítása és eltüntetése. */
+/** Shows, groups and removes notifications. */
 class Notifier(private val context: Context) {
     private val manager = context.getSystemService(NotificationManager::class.java)
 
-    /** A csatorna IMPORTANCE_HIGH: hang, rezgés, felugró (heads-up) értesítés. */
+    /**
+     * IMPORTANCE_HIGH channel: sound, vibration, heads-up. Re-creating it on every start also
+     * updates its user-visible name and description.
+     */
     fun createChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
@@ -35,7 +38,7 @@ class Notifier(private val context: Context) {
         manager.createNotificationChannel(channel)
     }
 
-    /** Android 13 előtt nem volt külön engedély, ott elég, ha az értesítések be vannak kapcsolva. */
+    /** Before Android 13 there was no runtime permission; notifications just had to be enabled. */
     fun canPost(): Boolean =
         manager.areNotificationsEnabled() && (
             Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
@@ -43,7 +46,7 @@ class Notifier(private val context: Context) {
                 PackageManager.PERMISSION_GRANTED
             )
 
-    /** Azoknak a gondolatoknak az azonosítói, amelyeknek az értesítése épp látszik. */
+    /** IDs of the thoughts whose notification is currently showing. */
     fun activeThoughtIds(): Set<Long> =
         manager.activeNotifications
             .filter { it.id != SUMMARY_ID }
@@ -55,7 +58,7 @@ class Notifier(private val context: Context) {
         val id = thought.id.toInt()
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-        // Rövid gondolat: vastag címként. Hosszú: normál szövegként, lenyitva teljes terjedelmében.
+        // Short thought: bold title. Long one: regular text, shown in full when expanded.
         if (thought.text.length <= SHORT_TEXT_LIMIT) {
             builder.setContentTitle(thought.text)
         } else {
@@ -89,9 +92,9 @@ class Notifier(private val context: Context) {
     }
 
     /**
-     * A csoport-összesítő értesítés: ez fogja össze a gondolatokat egy csoportba. Ha már nincs
-     * látható gondolat, eltüntetjük. Az [extraVisible] / [removed] azért kell, mert a `notify` és a
-     * `cancel` aszinkron, így az aktív lista még a régi állapotot mutathatja.
+     * The group summary that bundles the thoughts together; removed once no thought is visible.
+     * [extraVisible] / [removed] exist because `notify` and `cancel` are asynchronous, so the active
+     * list may still reflect the previous state.
      */
     fun updateSummary(extraVisible: Set<Long> = emptySet(), removed: Set<Long> = emptySet()) {
         val visible = (activeThoughtIds() + extraVisible) - removed
@@ -103,7 +106,7 @@ class Notifier(private val context: Context) {
         val summary = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_tile)
             .setColor(ContextCompat.getColor(context, R.color.boomerang_orange))
-            .setContentTitle(context.getString(R.string.summary_text, visible.size))
+            .setContentTitle(context.resources.getQuantityString(R.plurals.summary_text, visible.size, visible.size))
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setGroup(GROUP_KEY)
             .setGroupSummary(true)
@@ -122,8 +125,8 @@ class Notifier(private val context: Context) {
     )
 
     /**
-     * Gondolatonként egyedi PendingIntent: az egyedi `data` URI miatt az Android nem keveri össze
-     * a különböző gondolatok "Kész" gombjait és elsöprés-jelzéseit.
+     * One PendingIntent per thought: the unique `data` URI keeps Android from mixing up the Done
+     * buttons and dismissal callbacks of different thoughts.
      */
     private fun receiverIntent(action: String, thoughtId: Long): PendingIntent {
         val intent = Intent(context, ThoughtReceiver::class.java)
@@ -142,7 +145,7 @@ class Notifier(private val context: Context) {
         const val CHANNEL_ID = "thoughts"
         const val GROUP_KEY = "hu.kadam.boomerang.THOUGHTS"
 
-        /** A gondolatok azonosítója 1-től indul, így a 0 szabad az összesítőnek. */
+        /** Thought IDs start at 1, so 0 is free for the summary. */
         const val SUMMARY_ID = 0
 
         private const val SHORT_TEXT_LIMIT = 40

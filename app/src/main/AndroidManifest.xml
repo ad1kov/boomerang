@@ -2,22 +2,22 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Értesítések megjelenítése (Android 13+ futásidőben kérjük el). -->
+    <!-- Showing notifications (requested at runtime on Android 13+). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
-    <!-- Pontos időzítés. USE_EXACT_ALARM: telepítéskor automatikusan megvan és nem vonható vissza.
-         A Play Store korlátozza, de ez az app oda nem kerül. Android 12-n (API 31-32) még nem
-         létezett, ott a SCHEDULE_EXACT_ALARM kell, ami azokon a verziókon szintén automatikus. -->
+    <!-- Exact alarms. USE_EXACT_ALARM is granted at install time and cannot be revoked. Play Store
+         restricts it, but this app never goes there. It did not exist on Android 12 (API 31-32),
+         which needs SCHEDULE_EXACT_ALARM instead (also auto-granted on those versions). -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission
         android:name="android.permission.SCHEDULE_EXACT_ALARM"
         android:maxSdkVersion="32" />
 
-    <!-- Újraindítás után az időzítések visszaállítása. -->
+    <!-- Restore alarms after a reboot. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- Az "akkumulátor-optimalizálás kikapcsolása" párbeszédablakhoz. -->
+    <!-- For the "turn off battery optimization" system dialog. -->
     <uses-permission
         android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
         tools:ignore="BatteryLife" />
@@ -32,7 +32,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Boomerang">
 
-        <!-- Lista nézet: ez indul az app ikonjáról. -->
+        <!-- List view, launched from the app icon. -->
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"
@@ -43,8 +43,9 @@
             </intent-filter>
         </activity>
 
-        <!-- Rögzítő ablak: átlátszó, nem jelenik meg a legutóbbi appok között, és saját
-             "task"-ban fut, hogy ne hozza előre a lista nézetet. -->
+        <!-- Capture window: transparent, hidden from Recents, and in its own task so it does not
+             bring the list view to the front. adjustNothing keeps the box still while the keyboard
+             slides in. -->
         <activity
             android:name=".ui.CaptureActivity"
             android:exported="false"
@@ -54,9 +55,9 @@
             android:showWhenLocked="true"
             android:taskAffinity="hu.kadam.boomerang.capture"
             android:theme="@style/Theme.Boomerang.Capture"
-            android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
+            android:windowSoftInputMode="stateAlwaysVisible|adjustNothing" />
 
-        <!-- Quick Settings csempe. -->
+        <!-- Quick Settings tile. -->
         <service
             android:name=".tile.CaptureTileService"
             android:exported="true"
@@ -68,12 +69,12 @@
             </intent-filter>
         </service>
 
-        <!-- Időzítő, "Kész" gomb és elsöprés: csak az app saját PendingIntent-jei hívják. -->
+        <!-- Alarm, Done button and dismissal: only reachable through the app's own PendingIntents. -->
         <receiver
             android:name=".receiver.ThoughtReceiver"
             android:exported="false" />
 
-        <!-- Rendszer-események: újraindulás és app-frissítés. -->
+        <!-- System events: reboot and app update. -->
         <receiver
             android:name=".receiver.BootReceiver"
             android:exported="true">

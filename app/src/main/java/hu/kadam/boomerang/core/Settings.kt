@@ -4,16 +4,16 @@ import android.content.Context
 import androidx.core.content.edit
 import hu.kadam.boomerang.BuildConfig
 
-/** Apró beállítások. Jelenleg csak a teszteléshez használt "1 perces" kapcsoló. */
+/** Small preferences. Currently just the 1-minute test-mode switch. */
 class Settings(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
-    /** Csak debug buildben működik. A Studióból futtatott app debug build. */
+    /** Only takes effect in debug builds (an app run from Android Studio is a debug build). */
     var shortDelay: Boolean
         get() = BuildConfig.DEBUG && prefs.getBoolean(KEY_SHORT_DELAY, false)
         set(value) = prefs.edit { putBoolean(KEY_SHORT_DELAY, value) }
 
-    /** Ennyi idő múlva jön vissza egy gondolat (mentés és elsöprés után is). */
+    /** How long until a thought comes back (after capture and after each dismissal). */
     val returnDelayMillis: Long
         get() = if (shortDelay) 60_000L else 15 * 60_000L
 

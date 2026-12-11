@@ -8,7 +8,7 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import hu.kadam.boomerang.ui.CaptureActivity
 
-/** A "Boomerang" csempe a gyorsbeállítások panelen: rábökve megnyílik a rögzítő ablak. */
+/** The "Boomerang" Quick Settings tile: tapping it opens the capture window. */
 class CaptureTileService : TileService() {
 
     override fun onStartListening() {
@@ -26,7 +26,7 @@ class CaptureTileService : TileService() {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            // Android 14+: csak PendingIntent-tel lehet ablakot nyitni csempéről.
+            // Android 14+: a tile can only open an activity through a PendingIntent.
             val pi = PendingIntent.getActivity(
                 this, 0, intent,
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,

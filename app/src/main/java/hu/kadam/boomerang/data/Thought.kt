@@ -4,11 +4,11 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 /**
- * Egy rögzített gondolat – az adatbázis egyetlen táblájának egy sora.
+ * A captured thought: one row of the database's only table.
  *
- * @property nextFireAt Mikor kell (vagy mikor kellett utoljára) megjelennie az értesítésnek,
- *   epoch milliszekundumban. Ha a jövőben van, a gondolat "úton van visszafelé". Ha a múltban,
- *   akkor elvileg épp látszik az értesítés. Kész gondolatnál `null`.
+ * @property nextFireAt When the notification should (or last did) appear, in epoch milliseconds.
+ *   In the future: the thought is on its way back. In the past: its notification should currently
+ *   be showing. `null` once the thought is done.
  */
 @Entity(tableName = "thoughts")
 data class Thought(

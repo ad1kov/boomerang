@@ -6,14 +6,14 @@ import android.content.Intent
 import hu.kadam.boomerang.app
 import kotlinx.coroutines.launch
 
-/** Az ébresztő, a "✓ Kész" gomb és az értesítés elsöprése ide érkezik. */
+/** Receives the alarm, the "✓ Done" button and notification dismissals. */
 class ThoughtReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val repo = context.app.repository
         val id = intent.getLongExtra(EXTRA_ID, -1L)
 
-        // A goAsync() kis időt ad, hogy az adatbázis-művelet a háttérben befejeződjön.
+        // goAsync() buys a little time for the database work to finish in the background.
         val pending = goAsync()
         context.app.appScope.launch {
             try {

@@ -7,9 +7,8 @@ import hu.kadam.boomerang.app
 import kotlinx.coroutines.launch
 
 /**
- * Újraindítás vagy app-frissítés után az ébresztők elvesznek, az értesítések újraindításkor szintén.
- * Itt mindent visszaállítunk: ami már esedékes, azonnal megjelenik, a többinek beállítjuk az
- * ébresztőt.
+ * Alarms are lost on reboot and app update, notifications on reboot too. Everything is restored
+ * here: whatever is already due appears right away, and the alarm is set for the rest.
  */
 class BootReceiver : BroadcastReceiver() {
 

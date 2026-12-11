@@ -69,7 +69,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** A lista nézet: nyitott gondolatok felül, kipipáltak alul áthúzva. */
+/** The list view: open thoughts on top, checked-off ones below, struck through. */
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -84,8 +84,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Biztonsági háló: ha bármi elveszett (pl. az app erőszakos leállítása törölte az
-        // ébresztőt), itt pótlódik.
+        // Safety net: if anything got lost (e.g. a force-stop cleared the alarm), restore it here.
         app.appScope.launch { app.repository.processDue() }
     }
 }
@@ -104,14 +103,14 @@ private fun ListScreen() {
     var confirmDelete by remember { mutableStateOf(false) }
     var shortDelay by remember { mutableStateOf(context.app.settings.shortDelay) }
 
-    // Minden visszatéréskor (pl. a beállításokból) újraellenőrizzük az engedélyeket.
+    // Re-check permissions on every return (e.g. coming back from Settings).
     LifecycleResumeEffect(Unit) {
         notificationsOk = context.app.notifier.canPost()
         batteryOk = isIgnoringBatteryOptimizations(context)
         onPauseOrDispose { }
     }
 
-    // Első induláskor (és amíg nincs megadva) elkérjük az értesítési engedélyt.
+    // Ask for the notification permission on first launch (and until it's granted).
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { notificationsOk = context.app.notifier.canPost() }
@@ -242,7 +241,7 @@ private fun SectionHeader(title: String) {
     )
 }
 
-/** Egy gondolat sora. Nyitottnál az egész sorra bökve kipipálható ([onCheck]). */
+/** One thought row. For open thoughts, tapping anywhere on the row checks it off ([onCheck]). */
 @Composable
 private fun ThoughtRow(thought: Thought, onCheck: (() -> Unit)?) {
     val isDone = thought.done
@@ -256,7 +255,7 @@ private fun ThoughtRow(thought: Thought, onCheck: (() -> Unit)?) {
             .then(if (onCheck != null) Modifier.clickable(onClick = onCheck) else Modifier),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp, end = 16.dp)) {
-            // Fix 48 dp-s doboz, hogy a kész (nem kattintható) elemek pipája is ugyanott legyen.
+            // Fixed 48 dp box so done (non-clickable) checkboxes line up with the open ones.
             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                 Checkbox(checked = isDone, onCheckedChange = onCheck?.let { { _: Boolean -> it() } })
             }
@@ -292,20 +291,17 @@ private fun Banner(text: String, button: String, onClick: () -> Unit) {
     }
 }
 
-private val HU = Locale.forLanguageTag("hu-HU")
-private val TIME = DateTimeFormatter.ofPattern("HH:mm", HU)
-private val DATE_TIME = DateTimeFormatter.ofPattern("MMM d. HH:mm", HU)
-private val DATE_YEAR_TIME = DateTimeFormatter.ofPattern("yyyy. MMM d. HH:mm", HU)
 
-/** "ma 14:05", "dec. 9. 18:30" vagy régebbi évben "2025. dec. 9. 18:30". */
+/** "Today 14:05", "Dec 9, 18:30", or for an earlier year "Dec 9, 2025, 18:30". */
 private fun formatTime(context: Context, millis: Long): String {
+    val locale = Locale.getDefault()
     val zone = ZoneId.systemDefault()
     val time = Instant.ofEpochMilli(millis).atZone(zone)
     val today = LocalDate.now(zone)
     return when {
-        time.toLocalDate() == today -> "${context.getString(R.string.today)} ${TIME.format(time)}"
-        time.year == today.year -> DATE_TIME.format(time)
-        else -> DATE_YEAR_TIME.format(time)
+        time.toLocalDate() == today -> "${context.getString(R.string.today)} ${DateTimeFormatter.ofPattern("HH:mm", locale).format(time)}"
+        time.year == today.year -> DateTimeFormatter.ofPattern("MMM d, HH:mm", locale).format(time)
+        else -> DateTimeFormatter.ofPattern("MMM d, yyyy, HH:mm", locale).format(time)
     }
 }
 
@@ -317,7 +313,7 @@ private fun requestIgnoreBatteryOptimizations(context: Context) {
     val intent = Intent(AndroidSettings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
         .setData("package:${context.packageName}".toUri())
     runCatching { context.startActivity(intent) }.onFailure {
-        // Ha a gyártó letiltotta a közvetlen párbeszédablakot, a teljes listát nyitjuk meg.
+        // If the OEM blocks the direct dialog, open the full list instead.
         context.startActivity(Intent(AndroidSettings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
     }
 }

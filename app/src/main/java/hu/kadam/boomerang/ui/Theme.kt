@@ -7,7 +7,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-// Az ikon színei: éjlila háttér, narancs bumeráng, halvány barack pöttyök.
+// Icon colors: night-purple background, orange boomerang, pale peach dots.
 private val Orange = Color(0xFFFF8A4C)
 private val Peach = Color(0xFFFFE3B3)
 private val NightPurple = Color(0xFF120B2E)

@@ -12,12 +12,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
 /**
- * Az app egészére érvényes objektumok. Az Android ezt indítja el először, bármelyik része is
- * fut (lista, csempe, értesítés-gomb, ébresztő).
+ * App-wide objects. Android creates this first, whichever part of the app runs (list, tile,
+ * notification button, alarm).
  */
 class BoomerangApp : Application() {
 
-    /** Háttérmunkákhoz, amelyeknek akkor is be kell fejeződniük, ha az ablak már bezárult. */
+    /** For background work that must finish even after the window has closed. */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     val settings by lazy { Settings(this) }

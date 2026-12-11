@@ -1,81 +1,81 @@
-# Gondolat – gyors gondolat-rögzítő Android app
+# Boomerang – quick thought-capture Android app
 
-## Kontextus (az AI-agentnek)
+## Context (for the AI agent)
 
-- A felhasználónak **nulla Kotlin- és app-fejlesztési tapasztalata** van. Minden lépésnél röviden magyarázd el, mit csinálsz és miért. Az Android Studio-s és telefonos teendőket lépésről lépésre írd le.
-- Az app **csak saját használatra** készül, Play Store-ba nem kerül. Android Studióból, USB-n vagy Wi-Fi-s debuggal települ a telefonra.
-- Célkészülék: **OnePlus 15, OxygenOS 16 (Android 16)**.
-- Inspiráció: egy iPhone-os Shortcut, ami egy szövegmezőből 15 perc múlva felugró, fontos Remindert csinált.
+- The user has **zero Kotlin and app-development experience**. Briefly explain what you are doing and why at every step. Describe the Android Studio and phone tasks step by step.
+- The app is **for personal use only** and won't be published on the Play Store. It is installed on the phone from Android Studio over USB or Wi-Fi debugging.
+- Target device: **OnePlus 15, OxygenOS 16 (Android 16)**.
+- Inspiration: an iPhone Shortcut that turned a text field into an important Reminder popping up 15 minutes later.
 
-## Cél
+## Goal
 
-1–2 szavas vagy mondatos, kidolgozatlan gondolatok (pl. „pokemon kártyák”) **minimális súrlódással** történő rögzítése úgy, hogy kb. 15 perc múlva visszajöjjenek, és addig ne tűnjenek el, amíg a felhasználó ki nem pipálja őket. A gondolatok sorsát a lezárt képernyő értesítései kezelik.
+Capture rough, 1–2 word or one-sentence thoughts (e.g. "pokemon cards") with **minimal friction**, so that they come back after about 15 minutes and don't go away until the user checks them off. The thoughts are handled through lock-screen notifications.
 
-## Funkcionális specifikáció (v1)
+## Functional spec (v1)
 
-1. **Rögzítés**
-   - Belépési pont: **Quick Settings csempe** („Gondolat”), lezárt képernyőről is.
-   - A csempére bökve egy kis, átlátszó hátterű ablak nyílik egyetlen szövegmezővel. A billentyűzet automatikusan feljön.
-   - Enter vagy a küldés gomb menti a gondolatot, és az ablak azonnal bezárul. Üres szövegnél nem történik semmi.
-   - Visszagombra vagy az ablakon kívüli koppintásra az ablak mentés nélkül bezárul.
-   - Az ablak próbáljon a lezárt képernyő fölött megjelenni (`setShowWhenLocked(true)`). Ha a rendszer csempéről indítva mégis feloldást kér, az elfogadható.
+1. **Capture**
+   - Entry point: a **Quick Settings tile** ("Boomerang"), from the lock screen too.
+   - Tapping the tile opens a small window with a transparent background and a single text field. The keyboard comes up automatically.
+   - Enter or the send button saves the thought and the window closes immediately. Nothing happens on empty text.
+   - Back or a tap outside the window closes it without saving.
+   - The window should try to appear above the lock screen (`setShowWhenLocked(true)`). If the system still asks to unlock when launched from the tile, that's acceptable.
 
-2. **Értesítés**
-   - Mentéskor **nincs** azonnali értesítés.
-   - **Pontosan 15 perc múlva** megjelenik egy magas prioritású értesítés: hang, rezgés, heads-up, és látszik a lezárt képernyőn is. A szövege maga a gondolat.
-   - Egyetlen akciógomb van rajta: **„✓ Kész”**.
-   - Nincs snooze gomb.
+2. **Notification**
+   - **No** immediate notification on save.
+   - **Exactly 15 minutes later** a high-priority notification appears: sound, vibration, heads-up, and visible on the lock screen. Its text is the thought itself.
+   - It has a single action button: **"✓ Done"**.
+   - No snooze button.
 
-3. **Elsöprés = vissza 15 perc múlva**
-   - Ha a felhasználó elsöpri az értesítést (`deleteIntent`), az app 15 perc múlva újra megjeleníti.
-   - Ez a végtelenségig ismétlődik, amíg a gondolat nincs kipipálva.
+3. **Dismiss = back in 15 minutes**
+   - If the user swipes the notification away (`deleteIntent`), the app shows it again 15 minutes later.
+   - This repeats forever until the thought is checked off.
 
-4. **Kész**
-   - A „✓ Kész” gomb eltünteti az értesítést, törli a függő alarmot, és a gondolatot késznek jelöli.
-   - Kész gondolat soha többé nem kerül újra értesítésbe.
+4. **Done**
+   - The "✓ Done" button removes the notification, cancels the pending alarm and marks the thought as done.
+   - A done thought never gets a notification again.
 
-5. **Több gondolat**
-   - Minden gondolat külön értesítés, saját ID-val. Az Android csoportosítsa őket (notification group + summary).
+5. **Several thoughts**
+   - Every thought is a separate notification with its own ID. Android should group them (notification group + summary).
 
-6. **Lista nézet** (az app ikonjára bökve nyílik)
-   - Felül a nyitott gondolatok, alattuk a kipipáltak áthúzva. Mindkét csoport időrendben, a legújabb felül. Minden elemnél látszik a rögzítés ideje.
-   - Egy elemre bökve ki lehet pipálni, ugyanaz a logika fut le, mint a „✓ Kész” gombnál: az értesítés és az alarm is eltűnik. Kipipált elem visszanyitása nem kell a v1-be.
-   - **„Kész elemek törlése”** gomb: csak a kipipáltakat törli, megerősítés után. Máshol nincs törlés.
+6. **List view** (opens from the app icon)
+   - Open thoughts on top, checked-off ones below, struck through. Both groups in chronological order, newest first. Each item shows its capture time.
+   - Tapping an item checks it off, running the same logic as the "✓ Done" button: the notification and the alarm disappear as well. Reopening a checked-off item is not needed in v1.
+   - **"Clear done items"** button: deletes only the checked-off thoughts, after confirmation. There is no deletion anywhere else.
 
-7. **Adat**: csak lokálisan tárolódik. Nincs fiók, nincs szinkron, nincs internet-engedély.
+7. **Data**: stored locally only. No account, no sync, no internet permission.
 
-## Nem része a v1-nek
+## Not part of v1
 
-Snooze-választó, Obsidian-export, megosztás menü, widget, lebegő buborék, szinkron, időkódok a szövegben (`+60`).
+Snooze picker, Obsidian export, share menu, widget, floating bubble, sync, time codes in the text (`+60`).
 
-## Technikai irányelvek
+## Technical guidelines
 
-- **Nyelv/UI:** Kotlin + Jetpack Compose, Material 3, single-module projekt.
-- **SDK:** `minSdk 29`, `targetSdk`/`compileSdk` az aktuálisan elérhető legfrissebb stabil verzió.
-- **Tárolás:** Room. Egy tábla: `id`, `text`, `createdAt`, `done`, `doneAt`, `nextFireAt`.
-- **Időzítés:** `AlarmManager.setExactAndAllowWhileIdle`. Engedély: `USE_EXACT_ALARM` (saját használatú app, nem megy Play-re) vagy `SCHEDULE_EXACT_ALARM` + futásidejű ellenőrzés. Válaszd a megbízhatóbbat, és indokold. A WorkManager **nem** megfelelő, mert nem pontos.
-- **Értesítés:** külön notification channel `IMPORTANCE_HIGH` fontossággal, `POST_NOTIFICATIONS` futásidejű engedélykéréssel az első induláskor. A `deleteIntent` és a „Kész” akció egy `BroadcastReceiver`-hez menjen. A PendingIntent-ek legyenek egyediek gondolatonként.
-- **Quick Settings csempe:** `TileService`. API 34+ esetén `startActivityAndCollapse(PendingIntent)`, régebbin az Intent-es változat.
-- **Rögzítő ablak:** külön, átlátszó/dialógus témájú Activity, `excludeFromRecents`, saját `taskAffinity`, hogy ne hozza előre a lista-nézetet.
-- **Újraindítás:** `BOOT_COMPLETED` (és lehetőleg `MY_PACKAGE_REPLACED`) receiverrel az összes nyitott gondolat alarmját újra kell ütemezni. Ha egy alarm a múltban lenne, azonnal jelenjen meg az értesítés.
-- **OnePlus-specifikus:** az OxygenOS agresszíven leállítja a háttérben futó appokat. Az első induláskor az app jelezze, ha akkumulátor-optimalizálás alatt áll, és egy gombbal vigyen a megfelelő beállításhoz (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`). A README-ben legyen leírva a kézi beállítás is: Akkumulátor → Nem korlátozott, automatikus indítás engedélyezése.
+- **Language/UI:** Kotlin + Jetpack Compose, Material 3, single-module project.
+- **SDK:** `minSdk 29`, `targetSdk`/`compileSdk` the latest stable version currently available.
+- **Storage:** Room. One table: `id`, `text`, `createdAt`, `done`, `doneAt`, `nextFireAt`.
+- **Timing:** `AlarmManager.setExactAndAllowWhileIdle`. Permission: `USE_EXACT_ALARM` (personal app, not going to Play) or `SCHEDULE_EXACT_ALARM` + runtime check. Pick the more reliable one and explain why. WorkManager is **not** suitable because it isn't exact.
+- **Notifications:** a dedicated notification channel with `IMPORTANCE_HIGH`, with a `POST_NOTIFICATIONS` runtime permission request on first launch. The `deleteIntent` and the "Done" action should go to a `BroadcastReceiver`. PendingIntents must be unique per thought.
+- **Quick Settings tile:** `TileService`. On API 34+ use `startActivityAndCollapse(PendingIntent)`, the Intent variant on older versions.
+- **Capture window:** a separate Activity with a transparent/dialog theme, `excludeFromRecents`, its own `taskAffinity` so it doesn't bring the list view to the front.
+- **Reboot:** a `BOOT_COMPLETED` (and ideally `MY_PACKAGE_REPLACED`) receiver must reschedule the alarms of all open thoughts. If an alarm would be in the past, show the notification immediately.
+- **OnePlus-specific:** OxygenOS aggressively kills background apps. On first launch the app should indicate if it is under battery optimization, and a button should take the user to the right setting (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`). The README should also describe the manual setup: Battery → Unrestricted, allow auto launch.
 
-## Elvárt kimenet
+## Expected output
 
-1. A teljes, Android Studióban megnyitható és buildelhető projekt.
-2. `README.md` magyarul, kezdőknek:
-   - Android Studio telepítése, és a projekt megnyitása.
-   - Fejlesztői mód és USB- vagy vezeték nélküli hibakeresés bekapcsolása a OnePlus 15-ön.
-   - Futtatás a telefonon (Run).
-   - A csempe hozzáadása a gyorsbeállítás-panelhez.
-   - Az engedélyek és az akkumulátor-beállítás.
-3. Kézi tesztlista:
-   - rögzítés lezárt képernyőről;
-   - 15 perces értesítés;
-   - elsöprés → visszajön;
-   - Kész gomb az értesítésen és a listában;
-   - több gondolat egyszerre;
-   - telefon újraindítása függő gondolattal;
-   - „Kész elemek törlése”.
+1. The complete project, openable and buildable in Android Studio.
+2. A beginner-friendly `README.md`:
+   - Installing Android Studio and opening the project.
+   - Enabling developer mode and USB or wireless debugging on the OnePlus 15.
+   - Running on the phone (Run).
+   - Adding the tile to the Quick Settings panel.
+   - Permissions and battery settings.
+3. Manual test checklist:
+   - capture from the lock screen;
+   - 15-minute notification;
+   - dismiss → comes back;
+   - Done button on the notification and in the list;
+   - several thoughts at once;
+   - phone reboot with a pending thought;
+   - "Clear done items".
 
-Teszteléshez érdemes egy debug-kapcsoló, amivel a 15 perc 1 percre rövidíthető.
+For testing, a debug switch that shortens the 15 minutes to 1 minute is worth having.

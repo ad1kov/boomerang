@@ -1,189 +1,186 @@
-<p align="center"><img src="docs/icon-512.png" width="128" alt="Boomerang ikon"></p>
+<p align="center"><img src="docs/icon-512.png" width="128" alt="Boomerang icon"></p>
 
 # Boomerang
 
-Gyors gondolat-rögzítő Android app. Lehúzod az értesítési panelt, rábökve a **Boomerang**
-csempére beírsz pár szót (pl. „pokemon kártyák”), és Entert nyomsz. **15 perc múlva** a gondolat
-értesítésként visszajön. Ha elsöpröd, újabb 15 perc múlva megint visszajön, egészen addig,
-amíg meg nem nyomod rajta a **„✓ Kész”** gombot.
+A quick thought-capture app for Android. Pull down Quick Settings, tap the **Boomerang** tile,
+type a few words (e.g. "pokemon cards") and hit Enter. **15 minutes later** the thought comes back
+as a notification. Swipe it away and it returns again 15 minutes later, until you tap **"✓ Done"**.
 
-Csak saját használatra készült: nincs fiók, nincs szinkron, nincs internet-engedély, minden a
-telefonon marad.
-
----
-
-## 1. Android Studio telepítése
-
-Az Android Studio a Google hivatalos fejlesztőkörnyezete. Ebben nyílik meg a projekt, és ez
-telepíti az appot a telefonra.
-
-1. Töltsd le innen: <https://developer.android.com/studio>.
-   - Arch Linuxon egyszerűbb az AUR-ból: `yay -S android-studio` (vagy a JetBrains Toolboxszal).
-2. Indítsd el. Az első indításkor egy telepítő varázsló fogad: válaszd a **Standard** beállítást,
-   és fogadd el a licenceket. Ez letölti az Android SDK-t (pár GB, eltarthat egy darabig).
-
-## 2. A projekt megnyitása
-
-1. Android Studio → **File → Open…** → válaszd ki ezt a mappát (`boomerang`).
-2. Ha megkérdezi, hogy megbízol-e a projektben, válaszd a **Trust Project** gombot.
-3. Alul egy folyamatjelző mutatja a **Gradle sync**-et. Ez letölti a szükséges könyvtárakat, és
-   az első alkalommal több percig is tarthat. Ha kész, a bal oldali fában megjelenik az `app` modul.
-   - Ha hiányzó SDK-platformra panaszkodik (pl. „Android SDK Platform 37.2”), kattints a
-     hibaüzenetben lévő **Install** linkre.
-
-> **Mi micsoda a projektben?**
-> - `app/src/main/java/hu/kadam/boomerang/`: a Kotlin forráskód
->   - `ui/CaptureActivity.kt`: a csempéről nyíló kis beviteli ablak
->   - `ui/MainActivity.kt`: a lista nézet
->   - `tile/CaptureTileService.kt`: a gyorsbeállítás-csempe
->   - `core/ThoughtRepository.kt`: a teljes logika (mentés, kész, elsöprés, újraütemezés)
->   - `core/Notifier.kt`: az értesítések
->   - `core/AlarmScheduler.kt`: a pontos időzítés
->   - `receiver/`: az ébresztőt, a gombokat és az újraindulást fogadó részek
->   - `data/`: az adatbázis (Room)
-> - `app/src/main/AndroidManifest.xml`: az app „személyi igazolványa” (engedélyek, részek)
-> - `app/src/main/res/`: ikonok, szövegek, témák
-
-## 3. Fejlesztői mód és hibakeresés a OnePlus 15-ön
-
-Az appot a Studio „hibakereső” (debug) kapcsolaton keresztül telepíti a telefonra. Ezt egyszer kell
-bekapcsolni.
-
-### Fejlesztői mód bekapcsolása
-
-1. **Beállítások → A készülékről** (*About device*) → **Verzió** (*Version*).
-2. Bökj a **Buildszám** (*Build number*) sorra **7-szer**, amíg ki nem írja: „Ön már fejlesztő”.
-   A telefon kérheti a PIN-kódodat.
-3. Megjelenik egy új menü: **Beállítások → Rendszer és frissítések → Fejlesztői beállítások**
-   (*System & updates → Developer options*).
-
-### A) USB-s hibakeresés (a legegyszerűbb)
-
-1. Fejlesztői beállítások → kapcsold be: **USB-hibakeresés** (*USB debugging*).
-2. Dugd be a telefont USB-kábellel a gépbe.
-3. A telefonon felugrik: „Engedélyezed az USB-hibakeresést?” → pipáld be a **Mindig engedélyezd
-   erről a számítógépről** opciót → **Engedélyezés**.
-4. Linuxon, ha a Studio nem látja a telefont, telepítsd az udev-szabályokat: Arch-on
-   `sudo pacman -S android-udev`, majd húzd ki és dugd vissza a kábelt.
-
-### B) Vezeték nélküli hibakeresés (Wi-Fi)
-
-A telefonnak és a gépnek ugyanazon a Wi-Fi-hálózaton kell lennie.
-
-1. Fejlesztői beállítások → **Vezeték nélküli hibakeresés** (*Wireless debugging*) → bekapcsolás.
-2. Android Studio: a felső eszközválasztó legördülőben → **Pair Devices Using Wi-Fi**.
-3. A telefonon: Vezeték nélküli hibakeresés → **Eszköz párosítása QR-kóddal** → olvasd be a Studio
-   által mutatott QR-kódot.
-
-## 4. Futtatás a telefonon
-
-1. A Studio tetején, az eszközválasztóban válaszd ki a telefonodat (pl. „OnePlus CPH…”).
-2. Mellette a konfiguráció legyen **app**.
-3. Nyomd meg a zöld **▶ Run** gombot (vagy `Shift+F10`).
-4. Az első build pár percig tart. Utána az app települ, és elindul a telefonon.
-
-Az app ettől kezdve a telefonon marad, a kábel kihúzható. Ha módosítod a kódot, újra a ▶ gombbal
-frissítheted.
-
-## 5. A csempe hozzáadása a gyorsbeállításokhoz
-
-1. Húzd le kétszer az értesítési panelt, hogy a teljes gyorsbeállítás-rács látszódjon.
-2. Bökj a **ceruza / szerkesztés** ikonra.
-3. Keresd meg a **Boomerang** csempét (bumeráng ikon), és húzd fel az aktív csempék közé, lehetőleg
-   az első sorba, hogy egyetlen lehúzással elérhető legyen.
-4. Kész: rábökve megnyílik a beviteli ablak, és feljön a billentyűzet.
-
-## 6. Engedélyek és akkumulátor (fontos!)
-
-### Értesítések
-
-Az első indításkor az app engedélyt kér az értesítésekhez: válaszd az **Engedélyezés** gombot.
-Ha véletlenül elutasítottad, a lista tetején megjelenik egy piros sáv, amelynek gombja a megfelelő
-beállításhoz visz.
-
-OnePlus-on ellenőrizd azt is, hogy az értesítések **felugróként** és a **lezárt képernyőn** is
-megjelenhetnek:
-**Beállítások → Értesítések és állapotsor → Értesítések kezelése → Boomerang → Visszatérő
-gondolatok**. Itt legyen bekapcsolva a **Lebegő értesítések / Banner**, a **Lezárási képernyő**,
-a **Hang** és a **Rezgés**.
-
-### Akkumulátor-optimalizálás (OxygenOS)
-
-Az OxygenOS agresszíven leállítja a háttérben futó appokat. Emiatt az értesítések késhetnek, vagy
-el is maradhatnak. Ha az app optimalizálás alatt áll, a lista tetején egy sáv jelzi, és a gombjával
-egy kattintással kikapcsolhatod.
-
-Biztonság kedvéért állítsd be kézzel is:
-
-1. **Beállítások → Alkalmazások → Alkalmazáskezelés → Boomerang**.
-2. **Akkumulátorhasználat** (*Battery usage*):
-   - válaszd a **Nem korlátozott** (*Unrestricted*) / **Háttértevékenység engedélyezése** opciót;
-   - kapcsold be az **Automatikus indítás engedélyezése** (*Allow auto launch*) kapcsolót.
-3. Opcionális: a legutóbbi appok listájában az app kártyáját lefelé húzva vagy a menüjéből
-   **zárolhatod**, hogy a „mindent bezár” gomb se lője ki.
-
-A menüpontok neve OxygenOS-verziónként kicsit eltérhet. Ha nem találod őket, a Beállítások
-keresőjébe írd be: „automatikus indítás”, illetve „akkumulátor-optimalizálás”.
-
-## 7. Teszt mód: 1 perc 15 helyett
-
-A Studióból futtatott (debug) appban a lista alján van egy **„Teszt mód: 15 perc helyett 1 perc”**
-kapcsoló. Bekapcsolva minden új gondolat és minden elsöprés után 1 perc múlva jön az értesítés.
-A már időzített gondolatokra ez nem hat vissza. A kapcsoló csak debug buildben látszik.
+Built for personal use only: no account, no sync, no internet permission. Everything stays on the
+phone.
 
 ---
 
-## Kézi tesztlista
+## 1. Install Android Studio
 
-Kapcsold be a teszt módot, hogy ne kelljen 15 percet várni (a végén egyszer érdemes 15 perccel
-is kipróbálni).
+Android Studio is Google's official IDE. You open the project in it, and it installs the app on
+your phone.
 
-- [ ] **Rögzítés lezárt képernyőről**: zárd le a telefont, kapcsold be a kijelzőt, húzd le a
-      panelt, és bökj a Boomerang csempére. Megnyílik az ablak (a rendszer kérhet feloldást, ez
-      rendben van), és feljön a billentyűzet. Írj be valamit, nyomj Entert: az ablak bezárul, és
-      **nem** jön azonnali értesítés.
-- [ ] **Üres mentés**: az ablakban üres szöveggel Enter → nem történik semmi.
-- [ ] **Bezárás mentés nélkül**: vissza gomb, illetve a sötét háttérre koppintás → bezárul, és
-      nem kerül be semmi a listába.
-- [ ] **Visszatérés**: 1 (vagy 15) perc múlva hanggal és rezgéssel felugró értesítés jön, a
-      gondolat szövegével. Lezárt képernyőn is látszik.
-- [ ] **Elsöprés → visszajön**: söpörd el az értesítést. 1 (vagy 15) perc múlva újra megjelenik.
-      Próbáld ki a „Mindet törli” gombbal is.
-- [ ] **Kész az értesítésen**: nyomd meg a „✓ Kész” gombot. Az értesítés eltűnik, a listában
-      áthúzva jelenik meg, és többé nem jön vissza.
-- [ ] **Kész a listában**: egy nyitott gondolatra bökve a listában kipipálódik, és ha épp látszott
-      az értesítése, az is eltűnik. Később sem jön vissza.
-- [ ] **Több gondolat**: rögzíts 3 gondolatot gyors egymásutánban. Mind külön értesítésként jön,
-      egy csoportba fogva. Egyenként kipipálhatók és elsöpörhetők.
-- [ ] **Újraindítás**: rögzíts egy gondolatot, és még a visszatérése előtt indítsd újra a telefont.
-      Feloldás után időben megjön (ha az idő már lejárt, azonnal). Egy éppen látható értesítés
-      újraindítás után szintén visszajön.
-- [ ] **Kész elemek törlése**: a lista alján a gomb rákérdez, megerősítés után csak a kipipáltak
-      törlődnek, a nyitottak megmaradnak.
-- [ ] **Lista sorrend**: felül a nyitottak, alattuk a kipipáltak, mindkettő a legújabbal kezdve,
-      a rögzítés idejével.
+1. Download it from <https://developer.android.com/studio>.
+   - On Arch Linux the AUR is easier: `yay -S android-studio` (or use JetBrains Toolbox).
+2. Start it. A setup wizard appears on first launch: choose **Standard** and accept the licenses.
+   It downloads the Android SDK (a few GB, this can take a while).
+
+## 2. Open the project
+
+1. Android Studio → **File → Open…** → select this folder (`boomerang`).
+2. If asked whether you trust the project, click **Trust Project**.
+3. A progress bar at the bottom shows the **Gradle sync**. It downloads the required libraries; the
+   first time this can take several minutes. When it's done, the `app` module appears in the tree
+   on the left.
+   - If it complains about a missing SDK platform (e.g. "Android SDK Platform 37.2"), click the
+     **Install** link in the error message.
+
+> **What's where in the project?**
+> - `app/src/main/java/hu/kadam/boomerang/`: the Kotlin source code
+>   - `ui/CaptureActivity.kt`: the small input window opened by the tile
+>   - `ui/MainActivity.kt`: the list view
+>   - `tile/CaptureTileService.kt`: the Quick Settings tile
+>   - `core/ThoughtRepository.kt`: all the logic (capture, done, dismissal, rescheduling)
+>   - `core/Notifier.kt`: notifications
+>   - `core/AlarmScheduler.kt`: exact timing
+>   - `receiver/`: receivers for the alarm, the buttons and reboot
+>   - `data/`: the database (Room)
+> - `app/src/main/AndroidManifest.xml`: the app's "ID card" (permissions, components)
+> - `app/src/main/res/`: icons, strings, themes
+
+## 3. Developer mode and debugging on the OnePlus 15
+
+Android Studio installs the app over a debug connection. You only need to enable this once.
+
+### Enable developer mode
+
+1. **Settings → About device → Version**.
+2. Tap **Build number** **7 times** until it says "You are now a developer". The phone may ask for
+   your PIN.
+3. A new menu appears: **Settings → System & updates → Developer options**.
+
+### A) USB debugging (simplest)
+
+1. Developer options → turn on **USB debugging**.
+2. Connect the phone to the computer with a USB cable.
+3. The phone asks "Allow USB debugging?" → tick **Always allow from this computer** → **Allow**.
+4. On Linux, if Android Studio doesn't see the phone, install the udev rules (on Arch:
+   `sudo pacman -S android-udev`), then unplug and replug the cable.
+
+### B) Wireless debugging (Wi-Fi)
+
+The phone and the computer must be on the same Wi-Fi network.
+
+1. Developer options → **Wireless debugging** → turn it on.
+2. Android Studio: device picker dropdown at the top → **Pair Devices Using Wi-Fi**.
+3. On the phone: Wireless debugging → **Pair device with QR code** → scan the code Android Studio
+   shows.
+
+## 4. Run on the phone
+
+1. In the device picker at the top of Android Studio, select your phone (e.g. "OnePlus CPH…").
+2. The run configuration next to it should be **app**.
+3. Click the green **▶ Run** button (or `Shift+F10`).
+4. The first build takes a few minutes. Then the app installs and starts on the phone.
+
+The app stays on the phone afterwards; you can unplug the cable. After changing the code, press ▶
+again to update it. Your thoughts are kept, because the same app gets updated.
+
+## 5. Add the tile to Quick Settings
+
+1. Pull down the notification shade twice so the full Quick Settings grid is visible.
+2. Tap the **pencil / edit** icon.
+3. Find the **Boomerang** tile (boomerang icon) and drag it up among the active tiles, ideally into
+   the first row so it's reachable with a single swipe.
+4. Done: tapping it opens the input window with the keyboard up.
+
+## 6. Permissions and battery (important!)
+
+### Notifications
+
+On first launch the app asks for notification permission: tap **Allow**. If you declined by
+accident, a red banner at the top of the list takes you to the right setting.
+
+On OnePlus, also check that notifications can appear as **pop-ups** and on the **lock screen**:
+**Settings → Notifications & status bar → Manage notifications → Boomerang → Returning
+thoughts**. Make sure **Banners / Floating notifications**, **Lock screen**, **Sound** and
+**Vibration** are on.
+
+### Battery optimization (OxygenOS)
+
+OxygenOS aggressively kills background apps, which can delay or even drop notifications. If the
+app is being optimized, a banner at the top of the list says so, and its button turns optimization
+off in one tap.
+
+To be safe, also set it manually:
+
+1. **Settings → Apps → App management → Boomerang**.
+2. **Battery usage**:
+   - choose **Unrestricted** / **Allow background activity**;
+   - turn on **Allow auto launch**.
+3. Optional: in Recents, lock the app's card (pull it down or use its menu) so "close all" doesn't
+   kill it either.
+
+Menu names vary a little between OxygenOS versions. If you can't find them, search Settings for
+"auto launch" or "battery optimization".
+
+## 7. Test mode: 1 minute instead of 15
+
+In the debug app (the one installed from Android Studio) there is a **"Test mode: 1 minute instead
+of 15"** switch at the bottom of the list. When it's on, every new thought and every dismissal comes
+back after 1 minute. Thoughts that are already scheduled are not affected. The switch only exists in
+debug builds.
 
 ---
 
-## Technikai döntések (röviden)
+## Manual test checklist
 
-- **Pontos időzítés: `USE_EXACT_ALARM`.** Ezt az engedélyt telepítéskor automatikusan megkapja az
-  app, és a felhasználó sem tudja véletlenül visszavonni. A `SCHEDULE_EXACT_ALARM`-ot Android 14
-  óta alapból megtagadja a rendszer, így futás közben külön engedélyt kellene kérni hozzá.
-  A Play Store csak óra- és naptár-appoknak engedi a `USE_EXACT_ALARM`-ot, de ez az app oda nem
-  kerül. A WorkManager nem jó ide, mert nem pontos.
-- **`setAlarmClock` a `setExactAndAllowWhileIdle` helyett.** A OnePlus 15-ön mérve az OxygenOS a
-  „pontos” ébresztőket is késleltette (1 perces időzítésnél 45 mp-et, 15 percesnél ez akár 11 perc
-  lenne). Az ébresztőóra-típusú ébresztőt a rendszer nem tolja el. Mellékhatás: amíg van úton lévő
-  gondolat, a státuszsávon egy kis ébresztőóra-ikon látszik.
-- **Egyetlen ébresztő.** Nem gondolatonként állítunk be ébresztőt, hanem mindig csak a legközelebb
-  esedékes gondolatra. Amikor megszólal, az összes esedékes gondolatot megjeleníti, és beállítja a
-  következőt. Ennek oka, hogy mélyalvás (Doze) közben az Android appenként ritkítja a pontos
-  ébresztőket, így sok külön ébresztő késhetne.
-- **Önjavítás.** Újraindításkor, app-frissítéskor és a lista megnyitásakor az app átnézi a nyitott
-  gondolatokat. Ami esedékes, de nem látszik, azt azonnal megjeleníti, a többinek újra beállítja az
-  ébresztőt.
-- **Adat:** Room-adatbázis egyetlen `thoughts` táblával (`id`, `text`, `createdAt`, `done`, `doneAt`,
-  `nextFireAt`).
-- **Ikonok:** az Android-erőforrások az `app/src/main/res/` mappában vannak, a szerkeszthető SVG-források
-  a `docs/icon-src/` mappában.
+Turn on test mode so you don't have to wait 15 minutes (it's worth trying the real 15 minutes once
+at the end).
+
+- [ ] **Capture from the lock screen**: lock the phone, turn the screen on, pull down the shade and
+      tap the Boomerang tile. The window opens (the system may ask you to unlock, that's fine) and
+      the keyboard comes up. Type something and press Enter: the window closes and there is **no**
+      immediate notification.
+- [ ] **Empty input**: Enter with empty text → nothing happens.
+- [ ] **Close without saving**: Back, or tapping the dimmed background → it closes and nothing is
+      added to the list.
+- [ ] **Return**: after 1 (or 15) minutes a pop-up notification arrives with sound and vibration,
+      showing the thought. It's visible on the lock screen too.
+- [ ] **Dismiss → comes back**: swipe the notification away. It shows up again 1 (or 15) minutes
+      later. Try "Clear all" as well.
+- [ ] **Done on the notification**: tap "✓ Done". The notification disappears, the thought shows
+      up struck through in the list and never comes back.
+- [ ] **Done in the list**: tapping an open thought in the list checks it off; if its notification
+      was showing, that disappears too. It never comes back.
+- [ ] **Several thoughts**: capture 3 thoughts in a row. Each comes back as its own notification,
+      grouped together. They can be checked off and dismissed one by one.
+- [ ] **Reboot**: capture a thought and restart the phone before it comes back. After unlocking it
+      arrives on time (or right away if its time has passed). A notification that was showing
+      before the reboot comes back too.
+- [ ] **Clear done items**: the button at the bottom of the list asks for confirmation, then only
+      the checked-off thoughts are deleted; open ones stay.
+- [ ] **List order**: open thoughts on top, checked-off ones below, both newest first, each with its
+      capture time.
+
+---
+
+## Technical decisions (short version)
+
+- **Exact timing permission: `USE_EXACT_ALARM`.** Granted at install time and can't be revoked by
+  accident. `SCHEDULE_EXACT_ALARM` has been denied by default since Android 14, so it would need a
+  separate runtime grant. Play Store only allows `USE_EXACT_ALARM` for alarm/calendar apps, but
+  this app never goes there. WorkManager is not suitable because it isn't exact.
+- **`setAlarmClock` instead of `setExactAndAllowWhileIdle`.** Measured on a OnePlus 15, OxygenOS
+  deferred even "exact" alarms (45 s for a 1-minute delay, which would be up to 11 minutes for a
+  15-minute one). Alarm-clock alarms are never deferred. Side effect: while a thought is on its way
+  back, a small alarm-clock icon shows in the status bar.
+- **A single alarm.** Instead of one alarm per thought, there is only one, for the next thought that
+  is due. When it fires it shows every due thought and sets the next alarm. In Doze, Android
+  rate-limits exact alarms per app, so many separate alarms could be late.
+- **Self-healing.** On reboot, app update and when the list is opened, the app goes through the
+  open thoughts: anything due but not visible is shown right away, the rest get their alarm set
+  again.
+- **Capture window position.** The input box sits at a fixed spot in the upper part of the screen
+  instead of following the keyboard, so it doesn't jump when the keyboard appears late (as it does
+  on the lock screen).
+- **Data:** a Room database with a single `thoughts` table (`id`, `text`, `createdAt`, `done`,
+  `doneAt`, `nextFireAt`).
+- **Icons:** the Android resources are in `app/src/main/res/`, the editable SVG sources in
+  `docs/icon-src/`.

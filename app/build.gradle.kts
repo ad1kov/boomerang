@@ -31,7 +31,7 @@ android {
 
     buildFeatures {
         compose = true
-        buildConfig = true // a BuildConfig.DEBUG kell a teszt-kapcsolóhoz
+        buildConfig = true // BuildConfig.DEBUG gates the test-mode switch
     }
 }
 

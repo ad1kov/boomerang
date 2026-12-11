@@ -1,4 +1,4 @@
-// A pluginokat itt csak "bejelentjük", a tényleges használat az app/build.gradle.kts-ben van.
+// Plugins are only declared here; they are applied in app/build.gradle.kts.
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.kotlin.compose) apply false

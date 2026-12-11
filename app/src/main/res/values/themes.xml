@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Alap téma. A tényleges kinézetet a Compose (Material 3) adja, ez csak az ablak hátterét
-         állítja, hogy induláskor ne villanjon fehér. -->
+    <!-- Base theme. The actual look comes from Compose (Material 3); this only sets the window
+         background so there is no white flash on launch. -->
     <style name="Theme.Boomerang" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/boomerang_bg</item>
     </style>
 
-    <!-- A rögzítő ablak teljesen átlátszó: a sötétítést és a kártyát a Compose rajzolja. -->
+    <!-- The capture window is fully transparent: Compose draws the scrim and the input box. -->
     <style name="Theme.Boomerang.Capture" parent="android:Theme.Translucent.NoTitleBar">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowIsTranslucent">true</item>

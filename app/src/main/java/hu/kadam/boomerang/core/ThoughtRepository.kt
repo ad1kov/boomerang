@@ -7,11 +7,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * Az app "agya": minden művelet (mentés, kész, elsöprés, ébresztő, újraindulás) ide fut be,
- * így ugyanaz a logika érvényes a csempéről, a listából és az értesítésről indított lépésekre.
+ * The app's "brain": every action (capture, done, dismissal, alarm, reboot) goes through here, so
+ * the same logic applies whether it starts from the tile, the list or a notification.
  *
- * A [mutex] gondoskodik róla, hogy két egyszerre érkező esemény (pl. ébresztő és "Kész" gomb)
- * ne zavarja össze egymást.
+ * The [mutex] keeps two simultaneous events (e.g. the alarm and a Done tap) from interfering.
  */
 class ThoughtRepository(
     private val dao: ThoughtDao,
@@ -23,21 +22,21 @@ class ThoughtRepository(
 
     fun observeAll(): Flow<List<Thought>> = dao.observeAll()
 
-    /** Új gondolat: nincs azonnali értesítés, csak [Settings.returnDelayMillis] múlva. */
+    /** New thought: no immediate notification, only after [Settings.returnDelayMillis]. */
     suspend fun add(text: String) = mutex.withLock {
         val now = System.currentTimeMillis()
         dao.insert(Thought(text = text, createdAt = now, nextFireAt = now + settings.returnDelayMillis))
         scheduleNext()
     }
 
-    /** "✓ Kész" az értesítésen vagy a listában: soha többé nem jön vissza. */
+    /** "✓ Done" on the notification or in the list: it never comes back. */
     suspend fun markDone(id: Long) = mutex.withLock {
         dao.markDone(id, System.currentTimeMillis())
         notifier.cancel(id)
         scheduleNext()
     }
 
-    /** Az értesítést elsöpörték: újra visszajön a megadott idő múlva. */
+    /** The notification was swiped away: it comes back after the delay again. */
     suspend fun onDismissed(id: Long) = mutex.withLock {
         val thought = dao.get(id) ?: return@withLock
         if (thought.done) return@withLock
@@ -47,9 +46,9 @@ class ThoughtRepository(
     }
 
     /**
-     * Megjeleníti az összes esedékes gondolatot, amelyiknek még nem látszik az értesítése, majd
-     * beállítja a következő ébresztőt. Ezt hívja az ébresztő, az újraindulás, az app-frissítés és
-     * az app megnyitása is – így ha bármi elveszne (pl. újraindítás), itt pótlódik.
+     * Shows every due thought whose notification isn't already visible, then sets the next alarm.
+     * Called by the alarm, on reboot, on app update and when the app is opened, so anything that got
+     * lost (e.g. through a reboot) is restored here.
      */
     suspend fun processDue() = mutex.withLock {
         val now = System.currentTimeMillis()
@@ -68,7 +67,7 @@ class ThoughtRepository(
     }
 
     private companion object {
-        /** Az ébresztő néha pár ezredmásodperccel korábban szól; ezen belül esedékesnek számít. */
+        /** Alarms sometimes fire a few ms early; anything within this window counts as due. */
         const val DUE_TOLERANCE_MS = 2_000L
     }
 }

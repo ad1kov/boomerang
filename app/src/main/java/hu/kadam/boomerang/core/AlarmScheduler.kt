@@ -9,22 +9,21 @@ import hu.kadam.boomerang.receiver.ThoughtReceiver
 import hu.kadam.boomerang.ui.MainActivity
 
 /**
- * Az ébresztő kezelése.
+ * Alarm handling.
  *
- * Gondolatonkénti ébresztők helyett mindig csak **egyet** állítunk be: a legközelebb esedékes
- * gondolatra. Amikor megszólal, az összes esedékes gondolatot megjeleníti, majd beállítja a
- * következőt. Ennek oka: a mélyalvó (Doze) telefon az `...AllowWhileIdle` ébresztőket appenként
- * ritkítja, így sok külön ébresztő késhetne. Egyetlen ébresztőnél ez nem fordul elő.
+ * Instead of one alarm per thought there is only ever **one**: for the next thought that is due.
+ * When it fires, every due thought is shown and the next alarm is set. Reason: in Doze the system
+ * rate-limits `...AllowWhileIdle` alarms per app, so many separate alarms could be delayed.
  *
- * Az ébresztő típusa `setAlarmClock`. A OnePlus 15-ön kipróbálva az OxygenOS a
- * `setExactAndAllowWhileIdle` ébresztőket is „ablakosan” kezelte: a várakozási idő ~75%-áig
- * késleltethette őket, ami 15 percnél akár 11 perc késés. Az ébresztőóra-típusú ébresztőt a rendszer
- * nem tolja el. Az ára egy kis ébresztőóra-ikon a státuszsávon, amíg van függő gondolat.
+ * The alarm type is `setAlarmClock`. Tested on a OnePlus 15, OxygenOS treated
+ * `setExactAndAllowWhileIdle` as a windowed alarm and could defer it by ~75% of the wait, which
+ * would be up to 11 minutes for a 15-minute delay. Alarm-clock alarms are never deferred. The cost
+ * is a small alarm-clock icon in the status bar while a thought is pending.
  */
 class AlarmScheduler(private val context: Context) {
     private val alarmManager = context.getSystemService(AlarmManager::class.java)
 
-    /** Beállítja az ébresztőt [atMillis] időpontra, vagy törli, ha `null`. */
+    /** Sets the alarm for [atMillis], or cancels it when `null`. */
     fun set(atMillis: Long?) {
         val pi = pendingIntent()
         if (atMillis == null) {
@@ -36,12 +35,12 @@ class AlarmScheduler(private val context: Context) {
         if (canExact) {
             alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(atMillis, showIntent()), pi)
         } else {
-            // Nem várt eset (USE_EXACT_ALARM mellett nem fordulhat elő): legalább nagyjából időben.
+            // Shouldn't happen with USE_EXACT_ALARM; at least fire roughly on time.
             alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pi)
         }
     }
 
-    /** Ha valaki az ébresztő-ikonra/infóra bök a rendszerben, a lista nyíljon meg. */
+    /** Tapping the alarm info in the system UI opens the list. */
     private fun showIntent(): PendingIntent = PendingIntent.getActivity(
         context,
         1,
