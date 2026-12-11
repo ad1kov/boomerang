@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Boomerang</string>
+    <string name="tile_label">Boomerang</string>
+
+    <string name="capture_hint">Mi jár a fejedben?</string>
+    <string name="capture_send">Mentés</string>
+
+    <string name="channel_name">Visszatérő gondolatok</string>
+    <string name="channel_description">A rögzített gondolatok 15 perc múlva itt jönnek vissza.</string>
+    <string name="action_done">✓ Kész</string>
+    <!-- Magyarban a szám után egyes szám áll, nem kell többes alak. -->
+    <string name="summary_text" tools:ignore="PluralsCandidate">%d nyitott gondolat</string>
+
+    <string name="list_empty">Még nincs gondolat. Húzd le az értesítési panelt, és bökj a Boomerang csempére!</string>
+    <string name="list_open">Nyitott</string>
+    <string name="list_done">Kész</string>
+    <string name="delete_done">Kész elemek törlése</string>
+    <string name="delete_done_confirm_title">Törlöd a kész elemeket?</string>
+    <string name="delete_done_confirm_text">A kipipált gondolatok véglegesen törlődnek. A nyitottak megmaradnak.</string>
+    <string name="delete">Törlés</string>
+    <string name="cancel">Mégse</string>
+    <string name="today">ma</string>
+
+    <string name="banner_notifications">Az értesítések ki vannak kapcsolva, így a gondolatok nem tudnak visszajönni.</string>
+    <string name="banner_notifications_button">Értesítések bekapcsolása</string>
+    <string name="banner_battery">Az akkumulátor-optimalizálás késleltetheti vagy elnyelheti az értesítéseket (OnePlus-on különösen).</string>
+    <string name="banner_battery_button">Optimalizálás kikapcsolása</string>
+
+    <string name="debug_short_delay">Teszt mód: 15 perc helyett 1 perc</string>
+</resources>
