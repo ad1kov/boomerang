@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import hu.kadam.boomerang.R
 import hu.kadam.boomerang.ui.CaptureActivity
 
 /** The "Boomerang" Quick Settings tile: tapping it opens the capture window. */
@@ -15,6 +16,8 @@ class CaptureTileService : TileService() {
         super.onStartListening()
         qsTile?.apply {
             state = Tile.STATE_INACTIVE
+            // Second line, shown when the system displays the tile in its large form.
+            subtitle = getString(R.string.widget_label)
             updateTile()
         }
     }
