@@ -3,6 +3,9 @@
     <string name="app_name">Boomerang</string>
     <string name="tile_label">Boomerang</string>
 
+    <string name="widget_label">New thought</string>
+    <string name="widget_description">One tap opens the capture box.</string>
+
     <string name="capture_hint">What\'s on your mind?</string>
 
     <string name="channel_name">Returning thoughts</string>

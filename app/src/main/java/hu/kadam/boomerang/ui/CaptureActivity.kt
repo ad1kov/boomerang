@@ -1,5 +1,6 @@
 package hu.kadam.boomerang.ui
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -58,9 +59,14 @@ class CaptureActivity : ComponentActivity() {
         // Try to show above the lock screen (also set in the manifest).
         setShowWhenLocked(true)
 
+        // With the background blurred (Android 12+, set in the theme) a lighter dim is enough.
+        val blurred = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            windowManager.isCrossWindowBlurEnabled
+
         setContent {
             BoomerangTheme {
                 CaptureScreen(
+                    scrimAlpha = if (blurred) 0.25f else 0.45f,
                     onSave = ::save,
                     onCancel = ::finish,
                 )
@@ -78,7 +84,7 @@ class CaptureActivity : ComponentActivity() {
 }
 
 @Composable
-private fun CaptureScreen(onSave: (String) -> Unit, onCancel: () -> Unit) {
+private fun CaptureScreen(scrimAlpha: Float, onSave: (String) -> Unit, onCancel: () -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -87,7 +93,7 @@ private fun CaptureScreen(onSave: (String) -> Unit, onCancel: () -> Unit) {
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.45f))
+            .background(Color.Black.copy(alpha = scrimAlpha))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,

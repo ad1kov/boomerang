@@ -90,6 +90,16 @@ again to update it. Your thoughts are kept, because the same app gets updated.
    the first row so it's reachable with a single swipe.
 4. Done: tapping it opens the input window with the keyboard up.
 
+### Home screen widget (optional)
+
+1. Long-press an empty spot on the home screen → **Widgets**.
+2. Find **Boomerang** and drag the **New thought** widget onto the home screen.
+3. Tapping it opens the same input window as the tile. Resized to a single cell it shows only the
+   boomerang icon.
+
+The widget is also marked as a lock screen widget, but OxygenOS currently only allows its own
+widgets on the lock screen. If a future update opens that up, it will work there too.
+
 ## 6. Permissions and battery (important!)
 
 ### Notifications
@@ -180,6 +190,9 @@ at the end).
 - **Capture window position.** The input box sits at a fixed spot in the upper part of the screen
   instead of following the keyboard, so it doesn't jump when the keyboard appears late (as it does
   on the lock screen).
+- **Background blur.** On Android 12+ the capture window blurs whatever is behind it
+  (`windowBlurBehindRadius`, set by `capture_blur_radius` in `res/values/dimens.xml`). If the system
+  has blur turned off (e.g. in battery saver), the window falls back to a slightly darker dim.
 - **Data:** a Room database with a single `thoughts` table (`id`, `text`, `createdAt`, `done`,
   `doneAt`, `nextFireAt`).
 - **Icons:** the Android resources are in `app/src/main/res/`, the editable SVG sources in

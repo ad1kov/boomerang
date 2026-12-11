@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Strength of the background blur behind the capture box (Android 12+). -->
+    <dimen name="capture_blur_radius">12dp</dimen>
+    <dimen name="widget_corner_radius">16dp</dimen>
+</resources>

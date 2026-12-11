@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: use the launcher's own widget corner radius so it matches other widgets. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:startColor="#FF2B1B5E"
+        android:endColor="#FF120B2E" />
+    <corners android:radius="@android:dimen/system_app_widget_background_radius" />
+</shape>
