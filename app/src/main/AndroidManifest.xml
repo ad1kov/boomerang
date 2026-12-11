@@ -45,17 +45,23 @@
 
         <!-- Capture window: transparent, hidden from Recents, and in its own task so it does not
              bring the list view to the front. adjustNothing keeps the box still while the keyboard
-             slides in. -->
+             slides in. Exported only so the system can start it as the digital assistant
+             (ACTION_ASSIST), e.g. on a long press of the power button. -->
         <activity
             android:name=".ui.CaptureActivity"
-            android:exported="false"
+            android:exported="true"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
             android:noHistory="true"
             android:showWhenLocked="true"
             android:taskAffinity="hu.kadam.boomerang.capture"
             android:theme="@style/Theme.Boomerang.Capture"
-            android:windowSoftInputMode="stateAlwaysVisible|adjustNothing" />
+            android:windowSoftInputMode="stateAlwaysVisible|adjustNothing">
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
 
         <!-- Quick Settings tile. -->
         <service

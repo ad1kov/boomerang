@@ -100,6 +100,24 @@ again to update it. Your thoughts are kept, because the same app gets updated.
 The widget is also marked as a lock screen widget, but OxygenOS currently only allows its own
 widgets on the lock screen. If a future update opens that up, it will work there too.
 
+### Power button → capture box (recommended, works on the lock screen)
+
+Boomerang can act as the phone's digital assistant. Then a long press of the power button opens
+the capture box directly, even on the lock screen without unlocking.
+
+1. **Settings → Apps → Default apps → Digital assistant app** → choose **Boomerang**.
+   (This replaces Gemini / Google Assistant.)
+2. Search Settings for **"power button"** and set **press and hold** to the **voice / digital
+   assistant** instead of the power menu. The power menu is then on **power + volume up**.
+3. Lock the phone and long-press the power button: the capture box appears.
+
+To go back to Gemini, pick Google again in step 1.
+
+> **What doesn't work on OxygenOS** (tried and ruled out): third-party lock screen widgets (only
+> OnePlus's own widgets are allowed), custom lock screen shortcuts (system ones only), the Snap Key
+> (the system intercepts it even when set to "Nothing", so apps never see it), the Android "notes"
+> role (disabled by OnePlus) and large Quick Settings tiles (reserved for system tiles).
+
 ## 6. Permissions and battery (important!)
 
 ### Notifications
@@ -190,6 +208,10 @@ at the end).
 - **Capture window position.** The input box sits at a fixed spot in the upper part of the screen
   instead of following the keyboard, so it doesn't jump when the keyboard appears late (as it does
   on the lock screen).
+- **Assistant entry point.** `CaptureActivity` handles `android.intent.action.ASSIST`, which makes
+  the app eligible as the default digital assistant. That is the only way found to put the capture
+  box on a hardware button (power long press) on OxygenOS. Because of this the activity is
+  exported; it only opens an empty input box.
 - **Background blur.** On Android 12+ the capture window blurs whatever is behind it
   (`windowBlurBehindRadius`, set by `capture_blur_radius` in `res/values/dimens.xml`). If the system
   has blur turned off (e.g. in battery saver), the window falls back to a slightly darker dim.
