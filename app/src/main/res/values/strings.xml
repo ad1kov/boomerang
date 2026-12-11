@@ -31,5 +31,10 @@
     <string name="banner_battery">Battery optimization can delay or drop notifications (especially on OnePlus).</string>
     <string name="banner_battery_button">Turn off optimization</string>
 
-    <string name="debug_short_delay">Test mode: 1 minute instead of 15</string>
+    <string name="delay_button">↻ %d min</string>
+    <string name="delay_title">Comes back after</string>
+    <string name="delay_text">After capture and after each swipe-away. Thoughts already on their way keep their time. Tip: add a time code like +60 or +2h to a single thought.</string>
+    <string name="delay_option">%d min</string>
+    <string name="edit_title">Edit thought</string>
+    <string name="save">Save</string>
 </resources>

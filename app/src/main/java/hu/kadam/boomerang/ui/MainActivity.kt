@@ -13,7 +13,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,7 +38,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -45,6 +47,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -53,12 +56,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import hu.kadam.boomerang.BuildConfig
+import hu.kadam.boomerang.core.Settings
 import hu.kadam.boomerang.R
 import hu.kadam.boomerang.app
 import hu.kadam.boomerang.data.Thought
@@ -101,7 +108,9 @@ private fun ListScreen() {
     var notificationsOk by remember { mutableStateOf(true) }
     var batteryOk by remember { mutableStateOf(true) }
     var confirmDelete by remember { mutableStateOf(false) }
-    var shortDelay by remember { mutableStateOf(context.app.settings.shortDelay) }
+    var delayMinutes by remember { mutableIntStateOf(context.app.settings.returnDelayMinutes) }
+    var pickDelay by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<Thought?>(null) }
 
     // Re-check permissions on every return (e.g. coming back from Settings).
     LifecycleResumeEffect(Unit) {
@@ -124,7 +133,17 @@ private fun ListScreen() {
     val done = thoughts.orEmpty().filter { it.done }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.app_name)) },
+                actions = {
+                    // Shows the current return delay; tap to change it.
+                    TextButton(onClick = { pickDelay = true }) {
+                        Text(stringResource(R.string.delay_button, delayMinutes))
+                    }
+                },
+            )
+        },
     ) { padding ->
         LazyColumn(
             contentPadding = PaddingValues(
@@ -172,41 +191,31 @@ private fun ListScreen() {
             if (open.isNotEmpty()) {
                 item { SectionHeader(stringResource(R.string.list_open)) }
                 items(open, key = { it.id }) { thought ->
-                    ThoughtRow(thought, onCheck = { scope.launch { repo.markDone(thought.id) } })
+                    ThoughtRow(
+                        thought,
+                        onToggle = { scope.launch { repo.markDone(thought.id) } },
+                        onEdit = { editing = thought },
+                    )
                 }
             }
 
             if (done.isNotEmpty()) {
+                if (open.isNotEmpty()) {
+                    item { HorizontalDivider(Modifier.padding(top = 16.dp, bottom = 4.dp)) }
+                }
                 item { SectionHeader(stringResource(R.string.list_done)) }
-                items(done, key = { it.id }) { thought -> ThoughtRow(thought, onCheck = null) }
+                items(done, key = { it.id }) { thought ->
+                    ThoughtRow(
+                        thought,
+                        onToggle = { scope.launch { repo.reopen(thought.id) } },
+                        onEdit = { editing = thought },
+                    )
+                }
                 item {
                     Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
                         OutlinedButton(onClick = { confirmDelete = true }) {
                             Text(stringResource(R.string.delete_done))
                         }
-                    }
-                }
-            }
-
-            if (BuildConfig.DEBUG) {
-                item {
-                    HorizontalDivider(Modifier.padding(top = 16.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                    ) {
-                        Text(
-                            stringResource(R.string.debug_short_delay),
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Switch(
-                            checked = shortDelay,
-                            onCheckedChange = {
-                                shortDelay = it
-                                context.app.settings.shortDelay = it
-                            },
-                        )
                     }
                 }
             }
@@ -229,6 +238,29 @@ private fun ListScreen() {
             },
         )
     }
+
+    if (pickDelay) {
+        DelayDialog(
+            current = delayMinutes,
+            onPick = {
+                delayMinutes = it
+                context.app.settings.returnDelayMinutes = it
+                pickDelay = false
+            },
+            onDismiss = { pickDelay = false },
+        )
+    }
+
+    editing?.let { thought ->
+        EditDialog(
+            initial = thought.text,
+            onSave = { text ->
+                editing = null
+                scope.launch { repo.updateText(thought.id, text) }
+            },
+            onDismiss = { editing = null },
+        )
+    }
 }
 
 @Composable
@@ -241,9 +273,78 @@ private fun SectionHeader(title: String) {
     )
 }
 
-/** One thought row. For open thoughts, tapping anywhere on the row checks it off ([onCheck]). */
+/** Picks how long until a thought comes back (after capture and after each swipe-away). */
 @Composable
-private fun ThoughtRow(thought: Thought, onCheck: (() -> Unit)?) {
+private fun DelayDialog(current: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.delay_title)) },
+        text = {
+            Column {
+                Text(
+                    stringResource(R.string.delay_text),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+                Settings.OPTIONS.forEach { minutes ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(selected = minutes == current, onClick = { onPick(minutes) }),
+                    ) {
+                        RadioButton(selected = minutes == current, onClick = null)
+                        Text(
+                            stringResource(R.string.delay_option, minutes),
+                            modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+    )
+}
+
+/** Edits a thought's text (opened with a long press on a row). */
+@Composable
+private fun EditDialog(initial: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    // Cursor at the end of the text, keyboard up right away.
+    var value by remember { mutableStateOf(TextFieldValue(initial, TextRange(initial.length))) }
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    val text = value.text
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.edit_title)) },
+        text = {
+            OutlinedTextField(
+                value = value,
+                onValueChange = { value = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(focusRequester),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(text) }, enabled = text.isNotBlank()) {
+                Text(stringResource(R.string.save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+    )
+}
+
+/**
+ * One thought row. Tapping toggles it between open and done ([onToggle]); a long press opens the
+ * editor ([onEdit]).
+ */
+@Composable
+private fun ThoughtRow(thought: Thought, onToggle: () -> Unit, onEdit: () -> Unit) {
     val isDone = thought.done
     Card(
         colors = CardDefaults.cardColors(
@@ -252,12 +353,11 @@ private fun ThoughtRow(thought: Thought, onCheck: (() -> Unit)?) {
         ),
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (onCheck != null) Modifier.clickable(onClick = onCheck) else Modifier),
+            .combinedClickable(onClick = onToggle, onLongClick = onEdit),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp, end = 16.dp)) {
-            // Fixed 48 dp box so done (non-clickable) checkboxes line up with the open ones.
             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                Checkbox(checked = isDone, onCheckedChange = onCheck?.let { { _: Boolean -> it() } })
+                Checkbox(checked = isDone, onCheckedChange = { onToggle() })
             }
             Column(Modifier.weight(1f).padding(vertical = 12.dp)) {
                 Text(

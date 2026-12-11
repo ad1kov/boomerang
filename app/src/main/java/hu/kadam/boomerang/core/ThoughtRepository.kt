@@ -22,11 +22,33 @@ class ThoughtRepository(
 
     fun observeAll(): Flow<List<Thought>> = dao.observeAll()
 
-    /** New thought: no immediate notification, only after [Settings.returnDelayMillis]. */
-    suspend fun add(text: String) = mutex.withLock {
+    /**
+     * New thought: no immediate notification, only after the return delay, or after the time code
+     * in the text (e.g. "+60"), which is stripped from the saved text.
+     */
+    suspend fun add(rawText: String) = mutex.withLock {
+        val (text, minutes) = TimeCode.parse(rawText)
+        if (text.isEmpty()) return@withLock
         val now = System.currentTimeMillis()
-        dao.insert(Thought(text = text, createdAt = now, nextFireAt = now + settings.returnDelayMillis))
+        val delay = minutes?.let { it * 60_000L } ?: settings.returnDelayMillis
+        dao.insert(Thought(text = text, createdAt = now, nextFireAt = now + delay))
         scheduleNext()
+    }
+
+    /** Un-checks a done thought: it is open again and comes back after the return delay. */
+    suspend fun reopen(id: Long) = mutex.withLock {
+        dao.reopen(id, System.currentTimeMillis() + settings.returnDelayMillis)
+        scheduleNext()
+    }
+
+    /** Changes a thought's text; a visible notification is updated silently. */
+    suspend fun updateText(id: Long, text: String) = mutex.withLock {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return@withLock
+        dao.updateText(id, trimmed)
+        if (id in notifier.activeThoughtIds()) {
+            dao.get(id)?.let { notifier.show(it) }
+        }
     }
 
     /** "✓ Done" on the notification or in the list: it never comes back. */

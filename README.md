@@ -6,6 +6,8 @@ A quick thought-capture app for Android. Pull down Quick Settings, tap the **Boo
 type a few words (e.g. "pokemon cards") and hit Enter. **15 minutes later** the thought comes back
 as a notification. Swipe it away and it returns again 15 minutes later, until you tap **"✓ Done"**.
 
+It only captures thoughts: no projects, tags or due dates on purpose.
+
 Built for personal use only: no account, no sync, no internet permission. Everything stays on the
 phone.
 
@@ -148,19 +150,24 @@ To be safe, also set it manually:
 Menu names vary a little between OxygenOS versions. If you can't find them, search Settings for
 "auto launch" or "battery optimization".
 
-## 7. Test mode: 1 minute instead of 15
+## 7. Using the list and timing
 
-In the debug app (the one installed from Android Studio) there is a **"Test mode: 1 minute instead
-of 15"** switch at the bottom of the list. When it's on, every new thought and every dismissal comes
-back after 1 minute. Thoughts that are already scheduled are not affected. The switch only exists in
-debug builds.
+- **Return delay:** the **↻ 15 min** button at the top right of the list sets how long a thought
+  stays away, both after capture and after each swipe-away (1, 5, 10, 15, 30 or 60 minutes; 1 minute
+  is handy for testing). Thoughts already on their way keep their time.
+- **Time code:** end a thought with `+60` (minutes) or `+2h` (hours), e.g. `pokemon cards +60`. That
+  thought comes back after that time instead of the default; the code is removed from the text. After
+  a swipe-away the normal delay applies again.
+- **Toggle:** tap a thought in the list to check it off; tap a checked-off one to reopen it (it comes
+  back after the return delay).
+- **Edit:** long-press a thought to change its text. A visible notification updates silently.
 
 ---
 
 ## Manual test checklist
 
-Turn on test mode so you don't have to wait 15 minutes (it's worth trying the real 15 minutes once
-at the end).
+Set the return delay to 1 minute so you don't have to wait 15 (it's worth trying the real 15
+minutes once at the end).
 
 - [ ] **Capture from the lock screen**: lock the phone, turn the screen on, pull down the shade and
       tap the Boomerang tile. The window opens (the system may ask you to unlock, that's fine) and
@@ -169,14 +176,20 @@ at the end).
 - [ ] **Empty input**: Enter with empty text → nothing happens.
 - [ ] **Close without saving**: Back, or tapping the dimmed background → it closes and nothing is
       added to the list.
-- [ ] **Return**: after 1 (or 15) minutes a pop-up notification arrives with sound and vibration,
+- [ ] **Return**: after the return delay a pop-up notification arrives with sound and vibration,
       showing the thought. It's visible on the lock screen too.
-- [ ] **Dismiss → comes back**: swipe the notification away. It shows up again 1 (or 15) minutes
-      later. Try "Clear all" as well.
+- [ ] **Dismiss → comes back**: swipe the notification away. It shows up again after the return
+      delay. Try "Clear all" as well.
 - [ ] **Done on the notification**: tap "✓ Done". The notification disappears, the thought shows
       up struck through in the list and never comes back.
 - [ ] **Done in the list**: tapping an open thought in the list checks it off; if its notification
       was showing, that disappears too. It never comes back.
+- [ ] **Reopen**: tap a checked-off thought in the list. It moves back to the open ones and comes
+      back after the return delay.
+- [ ] **Time code**: capture `test +2`. It's saved as "test" and comes back after 2 minutes, whatever
+      the return delay is.
+- [ ] **Edit**: long-press a thought, change the text, save. The list (and its notification, if
+      visible) shows the new text without ringing again.
 - [ ] **Several thoughts**: capture 3 thoughts in a row. Each comes back as its own notification,
       grouped together. They can be checked off and dismissed one by one.
 - [ ] **Reboot**: capture a thought and restart the phone before it comes back. After unlocking it
@@ -184,8 +197,8 @@ at the end).
       before the reboot comes back too.
 - [ ] **Clear done items**: the button at the bottom of the list asks for confirmation, then only
       the checked-off thoughts are deleted; open ones stay.
-- [ ] **List order**: open thoughts on top, checked-off ones below, both newest first, each with its
-      capture time.
+- [ ] **List order**: open thoughts on top, checked-off ones below a divider line, both newest
+      first, each with its capture time.
 
 ---
 
@@ -215,6 +228,8 @@ at the end).
 - **Background blur.** On Android 12+ the capture window blurs whatever is behind it
   (`windowBlurBehindRadius`, set by `capture_blur_radius` in `res/values/dimens.xml`). If the system
   has blur turned off (e.g. in battery saver), the window falls back to a slightly darker dim.
+- **Time codes** are parsed in `core/TimeCode.kt` and covered by unit tests
+  (`./gradlew testDebugUnitTest`).
 - **Data:** a Room database with a single `thoughts` table (`id`, `text`, `createdAt`, `done`,
   `doneAt`, `nextFireAt`).
 - **Icons:** the Android resources are in `app/src/main/res/`, the editable SVG sources in

@@ -2,22 +2,25 @@ package hu.kadam.boomerang.core
 
 import android.content.Context
 import androidx.core.content.edit
-import hu.kadam.boomerang.BuildConfig
 
-/** Small preferences. Currently just the 1-minute test-mode switch. */
+/** Small preferences. Currently just the return delay. */
 class Settings(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
-    /** Only takes effect in debug builds (an app run from Android Studio is a debug build). */
-    var shortDelay: Boolean
-        get() = BuildConfig.DEBUG && prefs.getBoolean(KEY_SHORT_DELAY, false)
-        set(value) = prefs.edit { putBoolean(KEY_SHORT_DELAY, value) }
+    /** Minutes until a thought comes back, both after capture and after each swipe-away. */
+    var returnDelayMinutes: Int
+        get() = prefs.getInt(KEY_RETURN_DELAY, DEFAULT_MINUTES)
+        set(value) = prefs.edit { putInt(KEY_RETURN_DELAY, value) }
 
-    /** How long until a thought comes back (after capture and after each dismissal). */
     val returnDelayMillis: Long
-        get() = if (shortDelay) 60_000L else 15 * 60_000L
+        get() = returnDelayMinutes * 60_000L
 
-    private companion object {
-        const val KEY_SHORT_DELAY = "short_delay"
+    companion object {
+        const val DEFAULT_MINUTES = 15
+
+        /** Choices offered in the list view (1 minute is handy for testing). */
+        val OPTIONS = listOf(1, 5, 10, 15, 30, 60)
+
+        private const val KEY_RETURN_DELAY = "return_delay_minutes"
     }
 }

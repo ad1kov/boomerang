@@ -45,6 +45,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import hu.kadam.boomerang.R
 import hu.kadam.boomerang.app
+import hu.kadam.boomerang.core.TimeCode
 import kotlinx.coroutines.launch
 
 /**
@@ -75,10 +76,10 @@ class CaptureActivity : ComponentActivity() {
     }
 
     private fun save(text: String) {
-        val trimmed = text.trim()
-        if (trimmed.isEmpty()) return
+        // Nothing to save (empty, or only a time code like "+60"): keep the window open.
+        if (TimeCode.parse(text).text.isEmpty()) return
         // Saved in the app-wide scope so it completes even after the window has closed.
-        app.appScope.launch { app.repository.add(trimmed) }
+        app.appScope.launch { app.repository.add(text) }
         finish()
     }
 }

@@ -75,6 +75,8 @@ class Notifier(private val context: Context) {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setAutoCancel(false)
+            // Refreshing a visible notification (e.g. after an edit) must not ring again.
+            .setOnlyAlertOnce(true)
             .setGroup(GROUP_KEY)
             .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
             .setContentIntent(openListIntent())

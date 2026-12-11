@@ -32,6 +32,12 @@ interface ThoughtDao {
     @Query("UPDATE thoughts SET done = 1, doneAt = :at, nextFireAt = NULL WHERE id = :id")
     suspend fun markDone(id: Long, at: Long)
 
+    @Query("UPDATE thoughts SET done = 0, doneAt = NULL, nextFireAt = :at WHERE id = :id")
+    suspend fun reopen(id: Long, at: Long)
+
+    @Query("UPDATE thoughts SET text = :text WHERE id = :id")
+    suspend fun updateText(id: Long, text: String)
+
     @Query("DELETE FROM thoughts WHERE done = 1")
     suspend fun deleteDone()
 }
