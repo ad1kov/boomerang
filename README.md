@@ -15,7 +15,7 @@ Everything stays on your phone.
 
 ## Install
 
-Download the APK from the [latest release](https://github.com/ad1kov/boomerang/releases/latest)
+Download the APK from the [latest release](https://github.com/kadam-x/boomerang/releases/latest)
 and open it on your phone (allow installing from your browser or file manager when asked).
 Requires Android 10 or newer.
 
