@@ -9,3 +9,8 @@
 /captures/
 .externalNativeBuild/
 .cxx/
+
+# Signing keys never belong in the repo
+*.jks
+*.keystore
+keystore.properties

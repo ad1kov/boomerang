@@ -18,9 +18,25 @@ android {
         versionName = "1.0"
     }
 
+    // Release signing reads its key from ~/.gradle/gradle.properties, never from the repo.
+    // Without those properties a release build is simply left unsigned.
+    val releaseStoreFile = providers.gradleProperty("boomerangReleaseStoreFile").orNull
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storePassword = providers.gradleProperty("boomerangReleaseStorePassword").get()
+                keyAlias = providers.gradleProperty("boomerangReleaseKeyAlias").get()
+                keyPassword = providers.gradleProperty("boomerangReleaseKeyPassword").get()
+            }
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            if (releaseStoreFile != null) signingConfig = signingConfigs.getByName("release")
         }
     }
 
