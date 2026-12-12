@@ -167,6 +167,8 @@ minutes once at the end).
 - [ ] **Recurrence from the menu**: long-press an ordinary thought → "Repeat…" → "Every 1 h": it moves
       to Recurring. "Off" makes it ordinary again (a checked-off one moves to Done).
 - [ ] **Clear done items** leaves recurring thoughts alone.
+- [ ] **Delete**: long-press any thought (recurring too) → "Delete". It disappears with its
+      notification; "Undo" in the bar at the bottom brings it back as it was.
 - [ ] **Edit**: long-press a thought → "Edit text", change the text, save. The list (and its notification, if
       visible) shows the new text without ringing again.
 - [ ] **Several thoughts**: capture 3 thoughts in a row. Each comes back as its own notification,

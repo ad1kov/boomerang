@@ -44,6 +44,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -121,6 +124,19 @@ private fun ListScreen() {
     var pickDelay by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Thought?>(null) }
     var repeating by remember { mutableStateOf<Thought?>(null) }
+    val snackbar = remember { SnackbarHostState() }
+    val deletedText = stringResource(R.string.deleted)
+    val undoText = stringResource(R.string.undo)
+    // Deletes right away; the snackbar's Undo puts the thought back.
+    val delete: (Thought) -> Unit = { thought ->
+        scope.launch {
+            val removed = repo.delete(thought.id) ?: return@launch
+            snackbar.currentSnackbarData?.dismiss()
+            if (snackbar.showSnackbar(deletedText, undoText) == SnackbarResult.ActionPerformed) {
+                repo.restore(removed)
+            }
+        }
+    }
 
     // Ticks every 15 s so the "in 12 min" countdowns stay current, and restarts on every change
     // to the list so a thought that just came back doesn't show a stale countdown.
@@ -157,6 +173,7 @@ private fun ListScreen() {
     val done = all.filter { it.done && !it.recurring }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = {
@@ -232,6 +249,7 @@ private fun ListScreen() {
                         onToggle = { scope.launch { repo.markDone(thought.id) } },
                         onEditText = { editing = thought },
                         onEditRepeat = { repeating = thought },
+                        onDelete = { delete(thought) },
                     )
                 }
             }
@@ -252,6 +270,7 @@ private fun ListScreen() {
                         },
                         onEditText = { editing = thought },
                         onEditRepeat = { repeating = thought },
+                        onDelete = { delete(thought) },
                     )
                 }
             }
@@ -268,6 +287,7 @@ private fun ListScreen() {
                         onToggle = { scope.launch { repo.reopen(thought.id) } },
                         onEditText = { editing = thought },
                         onEditRepeat = { repeating = thought },
+                        onDelete = { delete(thought) },
                     )
                 }
                 item {
@@ -448,7 +468,8 @@ private fun EditDialog(initial: String, onSave: (String) -> Unit, onDismiss: () 
 
 /**
  * One thought row. Tapping toggles it between open and done ([onToggle]); a long press opens a
- * small menu to edit its text ([onEditText]) or its repeat interval ([onEditRepeat]).
+ * small menu to edit its text ([onEditText]), set how it repeats ([onEditRepeat]) or delete it
+ * ([onDelete]).
  */
 @Composable
 private fun ThoughtRow(
@@ -457,6 +478,7 @@ private fun ThoughtRow(
     onToggle: () -> Unit,
     onEditText: () -> Unit,
     onEditRepeat: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     val isDone = thought.done
     var menuOpen by remember { mutableStateOf(false) }
@@ -500,6 +522,10 @@ private fun ThoughtRow(
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.menu_repeat)) },
                 onClick = { menuOpen = false; onEditRepeat() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_delete)) },
+                onClick = { menuOpen = false; onDelete() },
             )
         }
     }

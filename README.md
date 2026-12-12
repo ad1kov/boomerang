@@ -42,8 +42,8 @@ the system doesn't delay your thoughts.
 - Units: minutes by default (`+90`), or `h`, `d`, `w`. After saving, the box briefly confirms when
   the thought comes back.
 - **List:** open, recurring and done thoughts each have their own section. Tap to check off or
-  reopen; long-press to edit the text or set how it repeats (ordinary thoughts can be made
-  recurring there too).
+  reopen; long-press to edit the text, set how it repeats (ordinary thoughts can be made recurring
+  there too) or delete it (with Undo).
 
 ## Battery tips
 

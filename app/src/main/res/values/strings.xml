@@ -48,6 +48,9 @@
     <string name="delay_text">Anything not done comes back this often until you tap ✓ Done: after capture and after each swipe-away. Thoughts already on their way keep their time.\n\nWhen capturing: +2h sets the first return, -1d repeats a thought after it\'s done.</string>
     <string name="menu_edit_text">Edit text</string>
     <string name="menu_repeat">Repeat…</string>
+    <string name="menu_delete">Delete</string>
+    <string name="deleted">Thought deleted</string>
+    <string name="undo">Undo</string>
     <string name="repeat_title">Repeat</string>
     <string name="repeat_text">A recurring thought comes back on a fixed rhythm, even after ✓ Done. Tip: add -1d or -1w when capturing.</string>
     <string name="repeat_off">Off (done means done)</string>

@@ -66,6 +66,9 @@ interface ThoughtDao {
     )
     suspend fun setRecurrence(id: Long, minutes: Int?, occurrence: Long?, nextFireAt: Long?)
 
+    @Query("DELETE FROM thoughts WHERE id = :id")
+    suspend fun delete(id: Long)
+
     /** Clears checked-off ordinary thoughts; recurring ones stay. */
     @Query("DELETE FROM thoughts WHERE done = 1 AND repeatMinutes IS NULL")
     suspend fun deleteDone()

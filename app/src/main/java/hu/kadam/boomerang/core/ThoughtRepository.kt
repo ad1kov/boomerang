@@ -154,6 +154,21 @@ class ThoughtRepository(
         scheduleNext()
     }
 
+    /** Deletes one thought (any kind) and returns it, so the deletion can be undone with [restore]. */
+    suspend fun delete(id: Long): Thought? = mutex.withLock {
+        val thought = dao.get(id) ?: return@withLock null
+        dao.delete(id)
+        notifier.cancel(id)
+        scheduleNext()
+        thought
+    }
+
+    /** Puts a deleted thought back exactly as it was; if it is due, its notification returns too. */
+    suspend fun restore(thought: Thought) {
+        mutex.withLock { dao.insert(thought) }
+        processDue()
+    }
+
     suspend fun deleteDone() = mutex.withLock { dao.deleteDone() }
 
     private suspend fun scheduleNext() {
