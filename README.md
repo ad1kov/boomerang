@@ -36,9 +36,10 @@ the system doesn't delay your thoughts.
 - **Time code:** end a thought with `+60` (minutes) or `+2h` to set when it comes back the first
   time, e.g. `call mom +2h`.
 - **Return delay:** the **↻ 15 min** button in the list sets how long a thought stays away after
-  capture and after each swipe-away (1–60 minutes).
-- **List:** tap a thought to check it off or reopen it, long-press to edit. Under each one you see
-  when it was captured and when it comes back.
+  capture and after each swipe-away (1 minute to 4 hours).
+- **List:** tap a thought to check it off or reopen it. Long-press it to edit its text or give it
+  its own repeat interval. Under each one you see when it was captured, when it comes back and how
+  often it repeats.
 
 ## Battery tips
 

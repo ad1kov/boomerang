@@ -29,10 +29,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -116,6 +120,7 @@ private fun ListScreen() {
     var delayMinutes by remember { mutableIntStateOf(context.app.settings.returnDelayMinutes) }
     var pickDelay by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Thought?>(null) }
+    var repeating by remember { mutableStateOf<Thought?>(null) }
 
     // Ticks every 15 s so the "in 12 min" countdowns stay current.
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -164,7 +169,7 @@ private fun ListScreen() {
                 actions = {
                     // Shows the current return delay; tap to change it.
                     TextButton(onClick = { pickDelay = true }) {
-                        Text(stringResource(R.string.delay_button, delayMinutes))
+                        Text(stringResource(R.string.delay_button, formatDuration(context, delayMinutes)))
                     }
                 },
             )
@@ -219,8 +224,10 @@ private fun ListScreen() {
                     ThoughtRow(
                         thought,
                         now = now,
+                        defaultRepeat = delayMinutes,
                         onToggle = { scope.launch { repo.markDone(thought.id) } },
-                        onEdit = { editing = thought },
+                        onEditText = { editing = thought },
+                        onEditRepeat = { repeating = thought },
                     )
                 }
             }
@@ -234,8 +241,10 @@ private fun ListScreen() {
                     ThoughtRow(
                         thought,
                         now = now,
+                        defaultRepeat = delayMinutes,
                         onToggle = { scope.launch { repo.reopen(thought.id) } },
-                        onEdit = { editing = thought },
+                        onEditText = { editing = thought },
+                        onEditRepeat = { repeating = thought },
                     )
                 }
                 item {
@@ -288,6 +297,18 @@ private fun ListScreen() {
             onDismiss = { editing = null },
         )
     }
+
+    repeating?.let { thought ->
+        RepeatDialog(
+            current = thought.repeatMinutes,
+            default = delayMinutes,
+            onPick = { minutes ->
+                repeating = null
+                scope.launch { repo.setRepeat(thought.id, minutes) }
+            },
+            onDismiss = { repeating = null },
+        )
+    }
 }
 
 @Composable
@@ -314,18 +335,7 @@ private fun DelayDialog(current: Int, onPick: (Int) -> Unit, onDismiss: () -> Un
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
                 Settings.OPTIONS.forEach { minutes ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(selected = minutes == current, onClick = { onPick(minutes) }),
-                    ) {
-                        RadioButton(selected = minutes == current, onClick = null)
-                        Text(
-                            stringResource(R.string.delay_option, minutes),
-                            modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
-                        )
-                    }
+                    OptionRow(formatDuration(LocalContext.current, minutes), minutes == current) { onPick(minutes) }
                 }
             }
         },
@@ -333,6 +343,52 @@ private fun DelayDialog(current: Int, onPick: (Int) -> Unit, onDismiss: () -> Un
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
+}
+
+/**
+ * Picks how long one thought stays away after each swipe-away. `null` means it follows the
+ * app-wide [default].
+ */
+@Composable
+private fun RepeatDialog(current: Int?, default: Int, onPick: (Int?) -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.repeat_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(
+                    stringResource(R.string.repeat_text),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+                OptionRow(
+                    stringResource(R.string.repeat_default, formatDuration(context, default)),
+                    selected = current == null,
+                ) { onPick(null) }
+                Settings.OPTIONS.forEach { minutes ->
+                    OptionRow(formatDuration(context, minutes), minutes == current) { onPick(minutes) }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+    )
+}
+
+/** One radio-button line in the delay / repeat pickers. */
+@Composable
+private fun OptionRow(label: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(selected = selected, onClick = onClick),
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Text(label, modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp))
+    }
 }
 
 /** Edits a thought's text (opened with a long press on a row). */
@@ -367,40 +423,60 @@ private fun EditDialog(initial: String, onSave: (String) -> Unit, onDismiss: () 
 }
 
 /**
- * One thought row. Tapping toggles it between open and done ([onToggle]); a long press opens the
- * editor ([onEdit]).
+ * One thought row. Tapping toggles it between open and done ([onToggle]); a long press opens a
+ * small menu to edit its text ([onEditText]) or its repeat interval ([onEditRepeat]).
  */
 @Composable
-private fun ThoughtRow(thought: Thought, now: Long, onToggle: () -> Unit, onEdit: () -> Unit) {
+private fun ThoughtRow(
+    thought: Thought,
+    now: Long,
+    defaultRepeat: Int,
+    onToggle: () -> Unit,
+    onEditText: () -> Unit,
+    onEditRepeat: () -> Unit,
+) {
     val isDone = thought.done
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = if (isDone) MaterialTheme.colorScheme.surface
-            else MaterialTheme.colorScheme.surfaceContainerHigh,
-        ),
-        modifier = Modifier
-            .fillMaxWidth()
-            .combinedClickable(onClick = onToggle, onLongClick = onEdit),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp, end = 16.dp)) {
-            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                Checkbox(checked = isDone, onCheckedChange = { onToggle() })
+    var menuOpen by remember { mutableStateOf(false) }
+    Box {
+        Card(
+            colors = CardDefaults.cardColors(
+                containerColor = if (isDone) MaterialTheme.colorScheme.surface
+                else MaterialTheme.colorScheme.surfaceContainerHigh,
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .combinedClickable(onClick = onToggle, onLongClick = { menuOpen = true }),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp, end = 16.dp)) {
+                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                    Checkbox(checked = isDone, onCheckedChange = { onToggle() })
+                }
+                Column(Modifier.weight(1f).padding(vertical = 12.dp)) {
+                    Text(
+                        text = thought.text,
+                        style = MaterialTheme.typography.bodyLarge,
+                        textDecoration = if (isDone) TextDecoration.LineThrough else null,
+                        color = if (isDone) MaterialTheme.colorScheme.onSurfaceVariant
+                        else MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = metaLine(LocalContext.current, thought, now, defaultRepeat),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
-            Column(Modifier.weight(1f).padding(vertical = 12.dp)) {
-                Text(
-                    text = thought.text,
-                    style = MaterialTheme.typography.bodyLarge,
-                    textDecoration = if (isDone) TextDecoration.LineThrough else null,
-                    color = if (isDone) MaterialTheme.colorScheme.onSurfaceVariant
-                    else MaterialTheme.colorScheme.onSurface,
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = metaLine(LocalContext.current, thought, now),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+        }
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_edit_text)) },
+                onClick = { menuOpen = false; onEditText() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_repeat)) },
+                onClick = { menuOpen = false; onEditRepeat() },
+            )
         }
     }
 }
@@ -420,16 +496,26 @@ private fun Banner(text: String, button: String, onClick: () -> Unit) {
 
 
 /**
- * The small line under a thought: capture time, its time code (if any) and, for open thoughts on
- * their way back, how long until they return. E.g. "Today 18:20 · +60 · in 42 min".
+ * The small line under a thought: capture time, its time code (if any) and, for open thoughts, how
+ * long until they return (if on their way) and how often they repeat.
+ * E.g. "Today 18:20 · +60 · in 42 min · ↻ 15 min".
  */
-private fun metaLine(context: Context, thought: Thought, now: Long): String {
+private fun metaLine(context: Context, thought: Thought, now: Long, defaultRepeat: Int): String {
     val parts = mutableListOf(formatTime(context, thought.createdAt))
     thought.timeCodeMinutes?.let { parts += formatTimeCode(it) }
-    val next = thought.nextFireAt
-    if (!thought.done && next != null && next > now) parts += formatCountdown(context, next - now)
+    if (!thought.done) {
+        val next = thought.nextFireAt
+        if (next != null && next > now) parts += formatCountdown(context, next - now)
+        val repeat = formatDuration(context, thought.repeatMinutes ?: defaultRepeat)
+        parts += context.getString(R.string.repeat_meta, repeat)
+    }
     return parts.joinToString(" · ")
 }
+
+/** 15 → "15 min", 120 → "2 h". */
+private fun formatDuration(context: Context, minutes: Int): String =
+    if (minutes >= 60 && minutes % 60 == 0) context.getString(R.string.duration_h, minutes / 60)
+    else context.getString(R.string.duration_min, minutes)
 
 /** 60 → "+60", 120 → "+2h" (whole hours shown the way they are usually typed). */
 private fun formatTimeCode(minutes: Int): String =

@@ -158,7 +158,10 @@ minutes once at the end).
       back after the return delay.
 - [ ] **Time code**: capture `test +2`. It's saved as "test" and comes back after 2 minutes, whatever
       the return delay is.
-- [ ] **Edit**: long-press a thought, change the text, save. The list (and its notification, if
+- [ ] **Own repeat interval**: long-press a thought → "Repeat every…" → 1 min while the default is
+      longer. Its line shows `↻ 1 min`; after its next swipe-away it comes back after 1 minute,
+      while other thoughts keep the default. "Default" makes it follow the app-wide delay again.
+- [ ] **Edit**: long-press a thought → "Edit text", change the text, save. The list (and its notification, if
       visible) shows the new text without ringing again.
 - [ ] **Several thoughts**: capture 3 thoughts in a row. Each comes back as its own notification,
       grouped together. They can be checked off and dismissed one by one.
@@ -201,6 +204,6 @@ minutes once at the end).
 - **Time codes** are parsed in `core/TimeCode.kt` and covered by unit tests
   (`./gradlew testDebugUnitTest`).
 - **Data:** a Room database with a single `thoughts` table (`id`, `text`, `createdAt`, `done`,
-  `doneAt`, `nextFireAt`, `timeCodeMinutes`).
+  `doneAt`, `nextFireAt`, `timeCodeMinutes`, `repeatMinutes`).
 - **Icons:** the Android resources are in `app/src/main/res/`, the editable SVG sources in
   `docs/icon-src/`.

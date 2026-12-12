@@ -37,10 +37,19 @@ class ThoughtRepository(
         scheduleNext()
     }
 
-    /** Un-checks a done thought: it is open again and comes back after the return delay. */
+    /** Un-checks a done thought: it is open again and comes back after its repeat interval. */
     suspend fun reopen(id: Long) = mutex.withLock {
-        dao.reopen(id, System.currentTimeMillis() + settings.returnDelayMillis)
+        val thought = dao.get(id) ?: return@withLock
+        dao.reopen(id, System.currentTimeMillis() + repeatMillis(thought))
         scheduleNext()
+    }
+
+    /**
+     * Sets how long this thought stays away after each swipe-away (`null`: follow the default).
+     * Takes effect from the next swipe-away; a thought already on its way keeps its time.
+     */
+    suspend fun setRepeat(id: Long, minutes: Int?) = mutex.withLock {
+        dao.setRepeat(id, minutes)
     }
 
     /** Changes a thought's text; a visible notification is updated silently. */
@@ -64,7 +73,7 @@ class ThoughtRepository(
     suspend fun onDismissed(id: Long) = mutex.withLock {
         val thought = dao.get(id) ?: return@withLock
         if (thought.done) return@withLock
-        dao.setNextFireAt(id, System.currentTimeMillis() + settings.returnDelayMillis)
+        dao.setNextFireAt(id, System.currentTimeMillis() + repeatMillis(thought))
         notifier.updateSummary(removed = setOf(id))
         scheduleNext()
     }
@@ -85,6 +94,10 @@ class ThoughtRepository(
     }
 
     suspend fun deleteDone() = mutex.withLock { dao.deleteDone() }
+
+    /** The thought's own repeat interval, or the app-wide delay if it has none. */
+    private fun repeatMillis(thought: Thought): Long =
+        thought.repeatMinutes?.let { it * 60_000L } ?: settings.returnDelayMillis
 
     private suspend fun scheduleNext() {
         scheduler.set(dao.nextFireAfter(System.currentTimeMillis() + DUE_TOLERANCE_MS))

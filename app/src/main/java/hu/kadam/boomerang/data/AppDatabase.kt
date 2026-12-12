@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [Thought::class], version = 2, exportSchema = false)
+@Database(entities = [Thought::class], version = 3, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun thoughtDao(): ThoughtDao
 
@@ -19,9 +19,16 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** v3 adds a per-thought repeat interval; existing thoughts follow the default. */
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE thoughts ADD COLUMN repeatMinutes INTEGER")
+            }
+        }
+
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "boomerang.db")
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
     }
 }

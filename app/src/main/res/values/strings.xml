@@ -34,10 +34,18 @@
     <string name="banner_battery">Battery optimization can delay or drop notifications (especially on OnePlus).</string>
     <string name="banner_battery_button">Turn off optimization</string>
 
-    <string name="delay_button">↻ %d min</string>
+    <string name="duration_min">%d min</string>
+    <string name="duration_h">%d h</string>
+    <string name="repeat_meta">↻ %s</string>
+
+    <string name="delay_button">↻ %s</string>
     <string name="delay_title">Comes back after</string>
     <string name="delay_text">After capture and after each swipe-away. Thoughts already on their way keep their time. Tip: add a time code like +60 or +2h to a single thought.</string>
-    <string name="delay_option">%d min</string>
+    <string name="menu_edit_text">Edit text</string>
+    <string name="menu_repeat">Repeat every…</string>
+    <string name="repeat_title">Comes back every</string>
+    <string name="repeat_text">For this thought only, after each swipe-away. Starts with its next return.</string>
+    <string name="repeat_default">Default (%s)</string>
     <string name="edit_title">Edit thought</string>
     <string name="save">Save</string>
 </resources>
