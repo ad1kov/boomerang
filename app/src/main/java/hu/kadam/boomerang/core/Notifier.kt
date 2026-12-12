@@ -67,7 +67,8 @@ class Notifier(private val context: Context) {
         }
         val notification = builder
             .setSmallIcon(R.drawable.ic_tile)
-            .setWhen(thought.createdAt)
+            // When it was captured; for a recurring thought, when the current occurrence was due.
+            .setWhen(thought.occurrenceAt?.takeIf { thought.recurring } ?: thought.createdAt)
             .setShowWhen(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)

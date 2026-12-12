@@ -122,12 +122,13 @@ private fun ListScreen() {
     var editing by remember { mutableStateOf<Thought?>(null) }
     var repeating by remember { mutableStateOf<Thought?>(null) }
 
-    // Ticks every 15 s so the "in 12 min" countdowns stay current.
+    // Ticks every 15 s so the "in 12 min" countdowns stay current, and restarts on every change
+    // to the list so a thought that just came back doesn't show a stale countdown.
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(thoughts) {
         while (true) {
-            delay(15_000)
             now = System.currentTimeMillis()
+            delay(15_000)
         }
     }
 
