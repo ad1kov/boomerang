@@ -148,8 +148,12 @@ private fun ListScreen() {
         }
     }
 
-    val open = thoughts.orEmpty().filter { !it.done }
-    val done = thoughts.orEmpty().filter { it.done }
+    val all = thoughts.orEmpty()
+    val open = all.filter { !it.done && !it.recurring }
+    // Recurring: the ones currently due first, then by their next return.
+    val recurring = all.filter { it.recurring }
+        .sortedWith(compareBy<Thought> { it.done }.thenBy { it.nextFireAt ?: Long.MAX_VALUE })
+    val done = all.filter { it.done && !it.recurring }
 
     Scaffold(
         topBar = {
@@ -224,7 +228,6 @@ private fun ListScreen() {
                     ThoughtRow(
                         thought,
                         now = now,
-                        defaultRepeat = delayMinutes,
                         onToggle = { scope.launch { repo.markDone(thought.id) } },
                         onEditText = { editing = thought },
                         onEditRepeat = { repeating = thought },
@@ -232,8 +235,28 @@ private fun ListScreen() {
                 }
             }
 
-            if (done.isNotEmpty()) {
+            if (recurring.isNotEmpty()) {
                 if (open.isNotEmpty()) {
+                    item { HorizontalDivider(Modifier.padding(top = 16.dp, bottom = 4.dp)) }
+                }
+                item { SectionHeader(stringResource(R.string.list_recurring)) }
+                items(recurring, key = { it.id }) { thought ->
+                    ThoughtRow(
+                        thought,
+                        now = now,
+                        onToggle = {
+                            scope.launch {
+                                if (thought.done) repo.reopen(thought.id) else repo.markDone(thought.id)
+                            }
+                        },
+                        onEditText = { editing = thought },
+                        onEditRepeat = { repeating = thought },
+                    )
+                }
+            }
+
+            if (done.isNotEmpty()) {
+                if (open.isNotEmpty() || recurring.isNotEmpty()) {
                     item { HorizontalDivider(Modifier.padding(top = 16.dp, bottom = 4.dp)) }
                 }
                 item { SectionHeader(stringResource(R.string.list_done)) }
@@ -241,7 +264,6 @@ private fun ListScreen() {
                     ThoughtRow(
                         thought,
                         now = now,
-                        defaultRepeat = delayMinutes,
                         onToggle = { scope.launch { repo.reopen(thought.id) } },
                         onEditText = { editing = thought },
                         onEditRepeat = { repeating = thought },
@@ -299,12 +321,11 @@ private fun ListScreen() {
     }
 
     repeating?.let { thought ->
-        RepeatDialog(
+        RecurrenceDialog(
             current = thought.repeatMinutes,
-            default = delayMinutes,
             onPick = { minutes ->
                 repeating = null
-                scope.launch { repo.setRepeat(thought.id, minutes) }
+                scope.launch { repo.setRecurrence(thought.id, minutes) }
             },
             onDismiss = { repeating = null },
         )
@@ -345,13 +366,12 @@ private fun DelayDialog(current: Int, onPick: (Int) -> Unit, onDismiss: () -> Un
     )
 }
 
-/**
- * Picks how long one thought stays away after each swipe-away. `null` means it follows the
- * app-wide [default].
- */
+/** Makes a thought recurring, changes its interval, or turns recurrence off (`null`). */
 @Composable
-private fun RepeatDialog(current: Int?, default: Int, onPick: (Int?) -> Unit, onDismiss: () -> Unit) {
+private fun RecurrenceDialog(current: Int?, onPick: (Int?) -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
+    // A custom interval typed as a "-" code (e.g. -45) is listed too, so it shows as selected.
+    val options = (RECURRENCE_OPTIONS + listOfNotNull(current)).distinct().sorted()
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.repeat_title)) },
@@ -362,12 +382,12 @@ private fun RepeatDialog(current: Int?, default: Int, onPick: (Int?) -> Unit, on
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
-                OptionRow(
-                    stringResource(R.string.repeat_default, formatDuration(context, default)),
-                    selected = current == null,
-                ) { onPick(null) }
-                Settings.OPTIONS.forEach { minutes ->
-                    OptionRow(formatDuration(context, minutes), minutes == current) { onPick(minutes) }
+                OptionRow(stringResource(R.string.repeat_off), selected = current == null) { onPick(null) }
+                options.forEach { minutes ->
+                    OptionRow(
+                        stringResource(R.string.repeat_every, formatDuration(context, minutes)),
+                        selected = minutes == current,
+                    ) { onPick(minutes) }
                 }
             }
         },
@@ -376,6 +396,9 @@ private fun RepeatDialog(current: Int?, default: Int, onPick: (Int?) -> Unit, on
         },
     )
 }
+
+/** Hour, 1–3 days, 1, 2 and 4 weeks. Anything else can be typed as a "-" code. */
+private val RECURRENCE_OPTIONS = listOf(60, 1440, 2 * 1440, 3 * 1440, 7 * 1440, 14 * 1440, 28 * 1440)
 
 /** One radio-button line in the delay / repeat pickers. */
 @Composable
@@ -430,7 +453,6 @@ private fun EditDialog(initial: String, onSave: (String) -> Unit, onDismiss: () 
 private fun ThoughtRow(
     thought: Thought,
     now: Long,
-    defaultRepeat: Int,
     onToggle: () -> Unit,
     onEditText: () -> Unit,
     onEditRepeat: () -> Unit,
@@ -455,13 +477,14 @@ private fun ThoughtRow(
                     Text(
                         text = thought.text,
                         style = MaterialTheme.typography.bodyLarge,
-                        textDecoration = if (isDone) TextDecoration.LineThrough else null,
+                        // A done recurring thought isn't finished, just waiting: no strike-through.
+                    textDecoration = if (isDone && !thought.recurring) TextDecoration.LineThrough else null,
                         color = if (isDone) MaterialTheme.colorScheme.onSurfaceVariant
                         else MaterialTheme.colorScheme.onSurface,
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = metaLine(LocalContext.current, thought, now, defaultRepeat),
+                        text = metaLine(LocalContext.current, thought, now),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -496,41 +519,26 @@ private fun Banner(text: String, button: String, onClick: () -> Unit) {
 
 
 /**
- * The small line under a thought: capture time, its time code (if any) and, for open thoughts, how
- * long until they return (if on their way) and how often they repeat.
- * E.g. "Today 18:20 · +60 · in 42 min · ↻ 15 min".
+ * The small line under a thought.
+ * - Ordinary: capture time, its "+" code and, while on its way back, the countdown:
+ *   "Today 18:20 · +60 · in 42 min".
+ * - Recurring: its rhythm and, while on its way back (or waiting for its next occurrence), the
+ *   countdown: "↻ every 3 d · in 2 d 4 h".
  */
-private fun metaLine(context: Context, thought: Thought, now: Long, defaultRepeat: Int): String {
-    val parts = mutableListOf(formatTime(context, thought.createdAt))
-    thought.timeCodeMinutes?.let { parts += formatTimeCode(it) }
-    if (!thought.done) {
-        val next = thought.nextFireAt
-        if (next != null && next > now) parts += formatCountdown(context, next - now)
-        val repeat = formatDuration(context, thought.repeatMinutes ?: defaultRepeat)
-        parts += context.getString(R.string.repeat_meta, repeat)
+private fun metaLine(context: Context, thought: Thought, now: Long): String {
+    val parts = mutableListOf<String>()
+    val repeat = thought.repeatMinutes
+    if (repeat != null) {
+        parts += context.getString(R.string.recur_meta, formatDuration(context, repeat))
+    } else {
+        parts += formatTime(context, thought.createdAt)
+        thought.timeCodeMinutes?.let { parts += formatTimeCode(it) }
+    }
+    val next = thought.nextFireAt
+    if ((!thought.done || thought.recurring) && next != null && next > now) {
+        parts += formatCountdown(context, next - now)
     }
     return parts.joinToString(" · ")
-}
-
-/** 15 → "15 min", 120 → "2 h". */
-private fun formatDuration(context: Context, minutes: Int): String =
-    if (minutes >= 60 && minutes % 60 == 0) context.getString(R.string.duration_h, minutes / 60)
-    else context.getString(R.string.duration_min, minutes)
-
-/** 60 → "+60", 120 → "+2h" (whole hours shown the way they are usually typed). */
-private fun formatTimeCode(minutes: Int): String =
-    if (minutes >= 60 && minutes % 60 == 0) "+${minutes / 60}h" else "+$minutes"
-
-/** Rounded up to the next minute, so it never says "in 0 min". */
-private fun formatCountdown(context: Context, millis: Long): String {
-    val minutes = ((millis + 59_999) / 60_000).toInt()
-    val h = minutes / 60
-    val m = minutes % 60
-    return when {
-        h == 0 -> context.getString(R.string.countdown_min, m)
-        m == 0 -> context.getString(R.string.countdown_h, h)
-        else -> context.getString(R.string.countdown_h_min, h, m)
-    }
 }
 
 /** "Today 14:05", "Dec 9, 18:30", or for an earlier year "Dec 9, 2025, 18:30". */

@@ -9,7 +9,7 @@
     <string name="capture_hint">What\'s on your mind?</string>
 
     <string name="channel_name">Returning thoughts</string>
-    <string name="channel_description">Captured thoughts come back here 15 minutes later.</string>
+    <string name="channel_description">Captured thoughts come back here until they are done.</string>
     <string name="action_done">✓ Done</string>
     <plurals name="summary_text">
         <item quantity="one">%d open thought</item>
@@ -18,6 +18,7 @@
 
     <string name="list_empty">No thoughts yet. Pull down Quick Settings and tap the Boomerang tile.</string>
     <string name="list_open">Open</string>
+    <string name="list_recurring">Recurring</string>
     <string name="list_done">Done</string>
     <string name="delete_done">Clear done items</string>
     <string name="delete_done_confirm_title">Clear done items?</string>
@@ -28,6 +29,8 @@
     <string name="countdown_min">in %d min</string>
     <string name="countdown_h">in %d h</string>
     <string name="countdown_h_min">in %1$d h %2$d min</string>
+    <string name="countdown_d">in %d d</string>
+    <string name="countdown_d_h">in %1$d d %2$d h</string>
 
     <string name="banner_notifications">Notifications are off, so thoughts can\'t come back.</string>
     <string name="banner_notifications_button">Turn on notifications</string>
@@ -36,16 +39,22 @@
 
     <string name="duration_min">%d min</string>
     <string name="duration_h">%d h</string>
-    <string name="repeat_meta">↻ %s</string>
+    <string name="duration_d">%d d</string>
+    <string name="duration_w">%d w</string>
+    <string name="recur_meta">↻ every %s</string>
 
-    <string name="delay_button">↻ %s</string>
-    <string name="delay_title">Comes back after</string>
-    <string name="delay_text">After capture and after each swipe-away. Thoughts already on their way keep their time. Tip: add a time code like +60 or +2h to a single thought.</string>
+    <string name="delay_button">Snooze %s</string>
+    <string name="delay_title">Snooze</string>
+    <string name="delay_text">How soon an unfinished thought comes back after you swipe it away, and after capture. Thoughts already on their way keep their time.\n\nWhen capturing: +2h sets the first return, -1d makes a thought recurring.</string>
     <string name="menu_edit_text">Edit text</string>
-    <string name="menu_repeat">Repeat every…</string>
-    <string name="repeat_title">Comes back every</string>
-    <string name="repeat_text">For this thought only, after each swipe-away. Starts with its next return.</string>
-    <string name="repeat_default">Default (%s)</string>
+    <string name="menu_repeat">Repeat…</string>
+    <string name="repeat_title">Repeat</string>
+    <string name="repeat_text">A recurring thought comes back on a fixed rhythm, even after ✓ Done. Tip: add -1d or -1w when capturing.</string>
+    <string name="repeat_off">Off (done means done)</string>
+    <string name="repeat_every">Every %s</string>
+
+    <string name="saved">✓ Back %s</string>
+    <string name="saved_recurring">✓ Back %1$s · ↻ every %2$s</string>
     <string name="edit_title">Edit thought</string>
     <string name="save">Save</string>
 </resources>

@@ -10,8 +10,10 @@ import androidx.room.PrimaryKey
  *   In the future: the thought is on its way back. In the past: its notification should currently
  *   be showing. `null` once the thought is done.
  * @property timeCodeMinutes The time code it was captured with (e.g. 60 for "+60"), if any.
- * @property repeatMinutes How long it stays away after each swipe-away, if set for this thought.
- *   `null` means it follows the app-wide return delay.
+ * @property repeatMinutes For recurring thoughts ("-1d"): the interval of their fixed rhythm.
+ *   `null` for ordinary thoughts, which "✓ Done" finishes for good.
+ * @property occurrenceAt For recurring thoughts: when the current occurrence was (or, once done,
+ *   the next one will be) due. The rhythm is counted from here.
  */
 @Entity(tableName = "thoughts")
 data class Thought(
@@ -23,4 +25,7 @@ data class Thought(
     val nextFireAt: Long? = null,
     val timeCodeMinutes: Int? = null,
     val repeatMinutes: Int? = null,
-)
+    val occurrenceAt: Long? = null,
+) {
+    val recurring: Boolean get() = repeatMinutes != null
+}

@@ -8,7 +8,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -46,11 +48,13 @@ import androidx.compose.ui.unit.dp
 import hu.kadam.boomerang.R
 import hu.kadam.boomerang.app
 import hu.kadam.boomerang.core.TimeCode
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * The small capture window opened from the tile. The keyboard's Enter/Send key saves and closes;
- * Back or a tap on the dimmed area closes without saving.
+ * The small capture window opened from the tile. The keyboard's Enter/Send key saves, shows a short
+ * confirmation ("✓ Back in 15 min") and closes; Back or a tap on the dimmed area closes without
+ * saving.
  */
 class CaptureActivity : ComponentActivity() {
 
@@ -75,18 +79,27 @@ class CaptureActivity : ComponentActivity() {
         }
     }
 
-    private fun save(text: String) {
+    /** Saves the thought and returns the confirmation to show, or `null` if there was nothing to save. */
+    private fun save(text: String): String? {
+        val code = TimeCode.parse(text)
         // Nothing to save (empty, or only a time code like "+60"): keep the window open.
-        if (TimeCode.parse(text).text.isEmpty()) return
+        if (code.text.isEmpty()) return null
         // Saved in the app-wide scope so it completes even after the window has closed.
         app.appScope.launch { app.repository.add(text) }
-        finish()
+
+        val firstMinutes = code.firstMinutes ?: app.settings.returnDelayMinutes
+        val back = formatCountdown(this, firstMinutes * 60_000L)
+        return code.repeatMinutes
+            ?.let { getString(R.string.saved_recurring, back, formatDuration(this, it)) }
+            ?: getString(R.string.saved, back)
     }
 }
 
 @Composable
-private fun CaptureScreen(scrimAlpha: Float, onSave: (String) -> Unit, onCancel: () -> Unit) {
+private fun CaptureScreen(scrimAlpha: Float, onSave: (String) -> String?, onCancel: () -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
+    // Once saved: the confirmation shown in place of the text field for a moment before closing.
+    var saved by remember { mutableStateOf<String?>(null) }
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
 
@@ -123,7 +136,22 @@ private fun CaptureScreen(scrimAlpha: Float, onSave: (String) -> Unit, onCancel:
                     onClick = {},
                 ),
         ) {
-            TextField(
+            val confirmation = saved
+            if (confirmation != null) {
+                Box(
+                    contentAlignment = Alignment.CenterStart,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .padding(horizontal = 20.dp),
+                ) {
+                    Text(
+                        confirmation,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            } else TextField(
                 value = text,
                 onValueChange = { text = it },
                 placeholder = { Text(stringResource(R.string.capture_hint)) },
@@ -132,7 +160,7 @@ private fun CaptureScreen(scrimAlpha: Float, onSave: (String) -> Unit, onCancel:
                     capitalization = KeyboardCapitalization.Sentences,
                     imeAction = ImeAction.Send,
                 ),
-                keyboardActions = KeyboardActions(onSend = { onSave(text) }),
+                keyboardActions = KeyboardActions(onSend = { saved = onSave(text) }),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
                     unfocusedContainerColor = Color.Transparent,
@@ -151,5 +179,13 @@ private fun CaptureScreen(scrimAlpha: Float, onSave: (String) -> Unit, onCancel:
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
         keyboard?.show()
+    }
+
+    // After saving: keyboard down, confirmation visible briefly, then close.
+    LaunchedEffect(saved) {
+        if (saved == null) return@LaunchedEffect
+        keyboard?.hide()
+        delay(900)
+        onCancel()
     }
 }

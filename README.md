@@ -33,13 +33,16 @@ the system doesn't delay your thoughts.
 
 ## Using it
 
-- **Time code:** end a thought with `+60` (minutes) or `+2h` to set when it comes back the first
-  time, e.g. `call mom +2h`.
-- **Return delay:** the **↻ 15 min** button in the list sets how long a thought stays away after
-  capture and after each swipe-away (1 minute to 4 hours).
-- **List:** tap a thought to check it off or reopen it. Long-press it to edit its text or give it
-  its own repeat interval. Under each one you see when it was captured, when it comes back and how
-  often it repeats.
+- **`+` sets the first return:** `call mom +2h` comes back in 2 hours instead of the default.
+- **`-` makes it recurring:** `water the plants -3d` comes back every 3 days, even after ✓ Done, on
+  a fixed rhythm (missed ones don't pile up). Combine them: `plants +1h -1w`.
+- Units: minutes by default (`+90`), or `h`, `d`, `w`. After saving, the box briefly confirms when
+  the thought comes back.
+- **Snooze:** the **Snooze 15 min** button in the list sets how soon an unfinished thought comes
+  back after you swipe it away, and after capture when there's no `+` code (1 minute to 4 hours).
+- **List:** open, recurring and done thoughts each have their own section. Tap to check off or
+  reopen; long-press to edit the text or set how it repeats (ordinary thoughts can be made
+  recurring there too).
 
 ## Battery tips
 
