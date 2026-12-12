@@ -43,9 +43,9 @@
     <string name="duration_w">%d w</string>
     <string name="recur_meta">↻ every %s</string>
 
-    <string name="delay_button">Snooze %s</string>
-    <string name="delay_title">Snooze</string>
-    <string name="delay_text">How soon an unfinished thought comes back after you swipe it away, and after capture. Thoughts already on their way keep their time.\n\nWhen capturing: +2h sets the first return, -1d makes a thought recurring.</string>
+    <string name="delay_button">Back every %s</string>
+    <string name="delay_title">Comes back every</string>
+    <string name="delay_text">Anything not done comes back this often until you tap ✓ Done: after capture and after each swipe-away. Thoughts already on their way keep their time.\n\nWhen capturing: +2h sets the first return, -1d repeats a thought after it\'s done.</string>
     <string name="menu_edit_text">Edit text</string>
     <string name="menu_repeat">Repeat…</string>
     <string name="repeat_title">Repeat</string>

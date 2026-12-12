@@ -3,12 +3,12 @@ package hu.kadam.boomerang.core
 import android.content.Context
 import androidx.core.content.edit
 
-/** Small preferences. Currently just the snooze delay. */
+/** Small preferences. Currently just the return delay. */
 class Settings(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
     /**
-     * The snooze: minutes until an unfinished thought comes back after each swipe-away, and after
+     * The return delay ("Back every 15 min"): minutes until an unfinished thought comes back after each swipe-away, and after
      * capture unless it has a "+" time code.
      */
     var returnDelayMinutes: Int
@@ -21,7 +21,7 @@ class Settings(context: Context) {
     companion object {
         const val DEFAULT_MINUTES = 15
 
-        /** Choices offered for the snooze delay (1 minute is handy for testing). */
+        /** Choices offered for the return delay (1 minute is handy for testing). */
         val OPTIONS = listOf(1, 5, 10, 15, 30, 60, 120, 240)
 
         private const val KEY_RETURN_DELAY = "return_delay_minutes"

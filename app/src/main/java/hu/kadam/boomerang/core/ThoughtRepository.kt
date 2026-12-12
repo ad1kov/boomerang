@@ -15,7 +15,7 @@ import kotlinx.coroutines.sync.withLock
  * - **recurring** (captured with e.g. "-1d", or set from the list): "✓ Done" only finishes the
  *   current occurrence, and it comes back on a fixed rhythm (see [Recurrence]).
  *
- * Until done, both kinds come back after the snooze delay whenever they are swiped away.
+ * Until done, both kinds come back after the return delay whenever they are swiped away.
  *
  * The [mutex] keeps two simultaneous events (e.g. the alarm and a Done tap) from interfering.
  */
@@ -30,7 +30,7 @@ class ThoughtRepository(
     fun observeAll(): Flow<List<Thought>> = dao.observeAll()
 
     /**
-     * New thought: no immediate notification, only after the snooze delay, or after its "+" time
+     * New thought: no immediate notification, only after the return delay, or after its "+" time
      * code. A "-" code makes it recurring, counted from that first return. Both codes are stripped
      * from the saved text.
      */
@@ -71,7 +71,7 @@ class ThoughtRepository(
         scheduleNext()
     }
 
-    /** Un-checks a done thought: it is open again and comes back after the snooze delay. */
+    /** Un-checks a done thought: it is open again and comes back after the return delay. */
     suspend fun reopen(id: Long) = mutex.withLock {
         val thought = dao.get(id) ?: return@withLock
         val at = System.currentTimeMillis() + settings.returnDelayMillis
@@ -126,7 +126,7 @@ class ThoughtRepository(
         }
     }
 
-    /** The notification was swiped away: it comes back after the snooze delay. */
+    /** The notification was swiped away: it comes back after the return delay. */
     suspend fun onDismissed(id: Long) = mutex.withLock {
         val thought = dao.get(id) ?: return@withLock
         if (thought.done) return@withLock

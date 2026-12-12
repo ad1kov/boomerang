@@ -136,7 +136,7 @@ role (disabled by OnePlus) and large Quick Settings tiles (reserved for system t
 
 ## Manual test checklist
 
-Set the snooze to 1 minute so you don't have to wait 15 (it's worth trying the real 15
+Set "Back every" to 1 minute so you don't have to wait 15 (it's worth trying the real 15
 minutes once at the end).
 
 - [ ] **Capture from the lock screen**: lock the phone, turn the screen on, pull down the shade and
@@ -146,7 +146,7 @@ minutes once at the end).
 - [ ] **Empty input**: Enter with empty text → nothing happens.
 - [ ] **Close without saving**: Back, or tapping the dimmed background → it closes and nothing is
       added to the list.
-- [ ] **Return**: after the snooze delay a pop-up notification arrives with sound and vibration,
+- [ ] **Return**: after the return delay a pop-up notification arrives with sound and vibration,
       showing the thought. It's visible on the lock screen too.
 - [ ] **Dismiss → comes back**: swipe the notification away. It shows up again after the return
       delay. Try "Clear all" as well.
@@ -155,15 +155,15 @@ minutes once at the end).
 - [ ] **Done in the list**: tapping an open thought in the list checks it off; if its notification
       was showing, that disappears too. It never comes back.
 - [ ] **Reopen**: tap a checked-off thought in the list. It moves back to the open ones and comes
-      back after the snooze delay.
+      back after the return delay.
 - [ ] **Time code**: capture `test +2`. It's saved as "test" and comes back after 2 minutes, whatever
-      the snooze is.
+      the return delay is.
 - [ ] **Confirmation**: after Enter the box shows "✓ Back in 15 min" (or the `+` time) for a moment,
       then closes.
 - [ ] **Recurring**: capture `test +1 -2`. The box confirms "✓ Back in 1 min · ↻ every 2 min" and it
       appears under **Recurring**. When it arrives, tap ✓ Done: it stays in the list checked off
       (not struck through), shows "in 1 min"/"in 2 min", and comes back on the 2-minute rhythm.
-      Swiping it away instead brings it back after the snooze delay.
+      Swiping it away instead brings it back after the return delay.
 - [ ] **Recurrence from the menu**: long-press an ordinary thought → "Repeat…" → "Every 1 h": it moves
       to Recurring. "Off" makes it ordinary again (a checked-off one moves to Done).
 - [ ] **Clear done items** leaves recurring thoughts alone.
